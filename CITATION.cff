@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+title: "skydive-lite: an open-source local-first GUI agent stack (grounder · streaming · multi-step · voice · fleet)"
+type: software
+authors:
+  - alias: "a2783187493-boop"
+version: 1.0.0
+date-released: "2026-12-21"
+license: MIT
+repository-code: "https://github.com/a2783187493-boop/skydive-lite"
+keywords:
+  - gui-agent
+  - computer-use
+  - gui-grounding
+  - screenspot-pro
+  - voice-agent
+  - local-first
