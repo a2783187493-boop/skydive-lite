@@ -1,6 +1,6 @@
 # skydive-lite — status snapshot
 
-_Auto-refreshed 2026-12-21 16:22 (nightly sync)._
+_Auto-refreshed 2026-12-21 16:24 (nightly sync)._
 
 **Overall completeness (internal estimate): 52%**
 
