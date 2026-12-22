@@ -1,12 +1,12 @@
 # skydive-lite — status snapshot
 
-_Auto-refreshed 2026-12-22 11:31._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
+_Auto-refreshed 2026-12-22 11:32._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
 
 ## Skydive parity progress (real-time measured KPI)
 
 **35.8%** — Skydive 达成度 = 真实测量 KPI / 目标值（capped 0..1）按权重平均；缺数据=0；文件存在/报告数量/合成刷分不计分。目标是工程目标（非 Skydive 官方数字），每项都列出处与时间。
 
-_Recomputed from result files at 2026-12-22 11:31:17; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
+_Recomputed from result files at 2026-12-22 11:32:19; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
 
 | Pillar | Weight | Achieved | Measured → target |
 |---|---:|---:|---|
@@ -25,7 +25,8 @@ _Recomputed from result files at 2026-12-22 11:31:17; missing data counts as 0; 
 | Area | Real readings (protocol/caveats) | Status |
 |---|---|---|
 | 单步 Grounder（自测，未独立复现） | Solfan 0.8B SSv2 desktop-334 95.51/96.11（best-config 自测）；UI-Venus-2B ScreenSpot-Pro full 1,581 67.68%（gated 2-pass，同集选阈）；实际 side1920 部署口径：UIV 46.81% / Solfan 40.67%，atypical Solfan 46.70%，PointerBench-orig Solfan 44.40% / UIV 41.87% | **研究候选（未提交官方榜、无逐题预测公开）** |
-| 真实环境多步端到端 | OSWorld small39 baseline 9/39 = 23.1%（其后 fix 1/26，已止损）；真实 macOS 应用连续多步成功率/p95：**尚无数据** | **未就绪（最高优先级下一步）** |
+| 真实环境多步端到端 | OSWorld small39：原跑 9/39=23.1%，fix1 后合并 **10/39=25.6%**（可运行 10/35=28.6%，4 题环境错误）；真实 macOS 应用连续多步成功率/p95：**尚无数据** | **未就绪（最高优先级下一步）** |
+| 真实 macOS 窗口单步（pipeline，非端到端） | 20 题（TextEdit + Safari 真实窗口）：18/20 = 90% 正确；see→click p50 1946.7ms / p95 3681.4ms（2026-12-21 15:22，部分模拟点击）；真实窗口单步定位，不是多步端到端任务成功率 | **仅单步真实窗口；多步端到端未做** |
 | 合成环境回归（仅回归测试） | MockOS clean-51 98.25%（N=28）；MockOS-Hard 16 题 100%（guard 修复后）；小 planner clean-51 5-fold 37/51=72.5%（n=51）；Planner Arm D：D1 PARTIAL/FLAT，D2 单次 8/9·16/16 → 同种子复现 6/9·16/16（in-domain Hard 16/16 稳定） | **仅回归，不代表真实泛化** |
 | 流式端到端 p50/p95 | synthetic see→click 59–125ms（in-session）；stream_opt A/B 复测 NEGATIVE（cascade p50 363.5ms）；real 臂因锁屏 INVALID；无真实应用端到端 p50/p95 | **未接产品** |
 | 语音 | cascade 话停→首音 median 1.05s；speculative early-commit n=7 无留出集、action 一致仅 3–4/7（漂移 3–4/7）；真实麦克风未测 | **不可用于有副作用动作（投机提交不得用于点击/输入）** |
@@ -39,19 +40,9 @@ _Recomputed from result files at 2026-12-22 11:31:17; missing data counts as 0; 
 - **Voice:** cascade median 1.05 s speech-end→first audio; speculative early-commit is a 7-utterance pilot with no held-out set and 3–4/7 action drift — **not safe for side-effecting actions** (clicks/typing); microphone untested.
 - **Planner data scaling:** Arm D1 clean-only was FLAT/PARTIAL; D2 single run 8/9 held-out clean + 16/16 in-domain Hard, but a same-seed retrain gave 6/9 + 16/16 (PARTIAL) — no robust held-out gain claimed. Synthetic clean-wave generation was frozen 2026-12-22 pending a real-environment end-to-end loop.
 
-## Internal research activity ledger (NOT product completeness)
+## Internal bookkeeping
 
-_Legacy internal milestone-weighted activity score: 76 (auto, 自动核验 2026-12-22 11:31). It counts internal milestones/artifacts (including negative results and reports), not ability and NOT Skydive parity; kept only for project bookkeeping._
-
-| Track | Activity score | Internal note |
-|---|---:|---|
-| 单步 Grounder 选型（阶段 1） | 97 | Solfan v1 SSv2 95.51/96.11 · UIV SSv2 full 1,272 · UIV SS-Pro 67.68% · UIV SS-Pro 1080p-side 46.81% · UIV SSv2-variants desktop 报告 · UIV SSv2-variants mobile+web VALID 92.11/96.48/91.47 · popupbench U |
-| 数据 & 训练（阶段 2） | 92 | GP-rel 线封线（UIV-LoRA 边界 NULL） · Planner SFT Arm A clean51 50/51 · Hard 16/16 · Arm B held-out clean 7/9 · Hard 8/16 · Hard 4-fold CV 11/16 PARTIAL · clean 5-fold CV 37/51 GENERALIZES · clean 教师唯一轨迹 ≥45 |
-| 推理引擎 & 本机 Qwen4 | 96 | Qwen4 35B abliterated 1M ctx + vision 上线 · Splash --max-context 1048576 · Qwen4 子智能体评测 · Wire 报告 · Accel 报告 · Pipeline 报告 · 解码确定性协议审计 · Basalt 自启/端点可靠性报告 ｜ 待办: Basalt 9 端全在线（等 node6 开机） |
-| Skydive 式流式管线（阶段 3） | 63 | freefall 3 阶段 + AX-first 258–351ms + 增量 OCR · wait_change + stream pick 分析 · stream_opt 预注册 · stream_opt 复测 NEGATIVE（history-window 关线） ｜ 待办: 真机 real 臂（解锁屏后新 prereg）· see→click p50 ≤150ms · incrementa |
-| 多步 Agent & 端到端评测 | 76 | MockOS-Hard 套件与 guard 修复 · hard n10 160 题 100%（r6） · planner SFT in-domain 98%/100% · planner held-out clean 7/9 · Hard 4-fold CV PARTIAL 11/16 · clean 5-fold CV GENERALIZES · hard r7_n10 160/160（累计 N |
-| 全模态 / 语音（阶段 4） | 55 | 语音级联基线 1.05s · early-commit 预注册 · early-commit 1076.8→470.7ms (2.29×) 达标 ｜ 待办: Qwen4 英文 CoT 泄漏修复 · 真麦克风测试 · 端到端 p50 ≤0.65s |
-| 机队接入 / 算力利用 | 96 | orchestrator 常驻调度 · jobq state 实时 · 看板 util 自检日志 · daily-audit 报告 · 审计告警清单 · 开源 nightly · 早安简报 · 调度系统整改方案 · 7 路审计报告 · 确定性 feeder · feeder 配置 ｜ 待办: node6 恢复 + Basalt 9 端在线 |
+_Legacy internal milestone/activity scores are intentionally NOT shown here: they counted reports/scripts/negative results and are not product ability or Skydive parity. See the live KPI above for the only progress number we report._
 
 ## Fleet / delivery status
 
