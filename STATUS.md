@@ -1,20 +1,20 @@
 # skydive-lite — status snapshot
 
-_Auto-refreshed 2026-12-22 12:45._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
+_Auto-refreshed 2026-12-23 07:01._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
 
 ## Skydive parity progress (real-time measured KPI)
 
-**44.9%** — Skydive 达成度 = 真实测量 KPI / 目标值（capped 0..1，按样本量折扣）按权重平均；缺数据=0；文件存在/报告数量/合成刷分不计分；小样本目标（n<min_n）按 n/min_n 打折，避免 pilot 虚跳。目标是工程目标（非 Skydive 官方数字），每项都列出处与时间。
+**50.7%** — 内部工程记分卡：真实测量指标/BY的自定义工程目标（capped 0..1，样本量折扣）按自定义权重平均；非 Skydive 官方达成度、无行业可比性；缺数据=0；文件存在/自报/合成刷分不计分；目标不是官方数字。
 
-_Recomputed from result files at 2026-12-22 12:45:17; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
+_Recomputed from result files at 2026-12-23 07:01:10; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
 
 | Pillar | Weight | Achieved | Measured → target |
 |---|---:|---:|---|
-| 单步定位（真实基准，部署口径） | 25% | **86.2%** | SS-Pro 1,581 side1920 live HTTP (best valid): 51.8 -> 60.0; SSv2 desktop-334 live HTTP: 95.81 -> 95.0; Atypical 1,000 side1920 (valid): 46.7 -> 60.0; PointerBench orig 1,500 (valid): 44.4 -> 55.0 |
-| 真实环境端到端任务成功率 | 30% | **26.4%** | OSWorld small39 (real env): 25.64 -> 60.0; 真实 macOS 应用连续多步（n<20 按 n/20 样本折扣）: 100.0 [n=2, sample_factor=0.1] -> 60.0 |
-| 真实窗口端到端延迟上限内 | 20% | **37.5%** | real-window see→click p50: 1122.3 -> 300.0; real-window see→click p95: 1656.9 -> 800.0 |
-| 语音安全可用 | 15% | **30.8%** | cascade 话停→首音 median: 1055.0 -> 650.0; 真实麦克风 + 写动作确认可用 (0/1): 0.0 -> 1.0 |
-| 稳定交付（真实运行证据） | 10% | **33.3%** | 24h 无人机队验收通过 (0/1): 0.0 -> 1.0; 第三方独立复现 (0/1): 0.0 -> 1.0; 真实 macOS e2e 结果已公开推送 (0/1): 1.0 -> 1.0 |
+| 单步定位（真实基准，部署口径） | 25% | **88.3%** | SS-Pro 1,581 side1920 live HTTP（Solfan gated 0.8B，best valid）: 51.8 -> 60.0; SSv2 desktop-334 live HTTP（UIV-1.5-2B）: 95.81 -> 95.0; Atypical 1,000 side1920（Solfan 0.8B）: 46.7 -> 60.0; PointerBench orig 1,500 live HTTP（Solfan gated 0.8B）: 49.07 -> 55.0 |
+| 真实环境端到端任务成功率 | 30% | **66.4%** | OSWorld small39 (real env): 25.64 -> 60.0; 真实 macOS 连续多步（goal-only autonomous，Qwen4-35B 控制器；n<20 按 n/20 折扣）: 100.0 [n=18, sample_factor=0.9] -> 60.0 |
+| 真实窗口端到端延迟上限内 | 20% | **20.5%** | 真实 macOS 自主 e2e see→click p50（Qwen4 控制器）: 2044.2 -> 300.0; 真实 macOS 自主 e2e see→click p95（Qwen4 控制器）: 3037.2 -> 800.0 |
+| 语音安全可用 | 15% | **30.8%** | cascade 话停→首音 median: 1055.0 -> 650.0; 真实麦克风 + 写动作确认可用（需独立实测；自建 flag 不计）: no data -> 1.0 |
+| 稳定交付（真实运行证据） | 10% | **0.0%** | 24h 无人机队验收通过 (0/1): 0.0 -> 1.0; 第三方独立复现（未完成=0）: no data -> 1.0; 真实 macOS e2e 结果公开（公开自报不计交付分，仅信息项）: no data -> 1.0 |
 
 ## Product readiness
 
