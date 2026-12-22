@@ -1,12 +1,12 @@
 # skydive-lite — status snapshot
 
-_Auto-refreshed 2026-12-22 12:08._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
+_Auto-refreshed 2026-12-22 12:10._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
 
 ## Skydive parity progress (real-time measured KPI)
 
 **41.1%** — Skydive 达成度 = 真实测量 KPI / 目标值（capped 0..1，按样本量折扣）按权重平均；缺数据=0；文件存在/报告数量/合成刷分不计分；小样本目标（n<min_n）按 n/min_n 打折，避免 pilot 虚跳。目标是工程目标（非 Skydive 官方数字），每项都列出处与时间。
 
-_Recomputed from result files at 2026-12-22 12:08:08; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
+_Recomputed from result files at 2026-12-22 12:09:48; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
 
 | Pillar | Weight | Achieved | Measured → target |
 |---|---:|---:|---|
@@ -24,7 +24,7 @@ _Recomputed from result files at 2026-12-22 12:08:08; missing data counts as 0; 
 
 | Area | Real readings (protocol/caveats) | Status |
 |---|---|---|
-| 单步 Grounder（自测，未独立复现） | Solfan 0.8B SSv2 desktop-334 95.51/96.11（best-config 自测）；UI-Venus-2B ScreenSpot-Pro full 1,581 67.68%（gated 2-pass，同集选阈）；实际 side1920 部署口径：UIV 46.81% / Solfan 40.67%，atypical Solfan 46.70%，PointerBench-orig Solfan 44.40% / UIV 41.87% | **研究候选（未提交官方榜、无逐题预测公开）** |
+| 单步 Grounder（自测，未独立复现） | Solfan 0.8B SSv2 desktop-334 95.51/96.11（best-config 自测）；UI-Venus-2B ScreenSpot-Pro full 1,581 67.68%（gated 2-pass，同集选阈）；部署口径 side1920：**Solfan gated 51.80%（819/1581, Wilson 49.34–54.26, err=0/unparse=0；同协议 single 40.67% → +11.13pp paired CI[9.42,12.90] p≈0；vs UIV-2B single 46.81% → +5.00pp paired CI[2.78,7.46] p=4.6e-5；延迟 mean 2.36s）**；UIV single 46.81%；atypical Solfan 46.70%，PointerBench-orig Solfan 44.40% / UIV 41.87% | **研究候选（自测 side1920 gated 反超 UIV；未提交官方榜、无逐题预测公开/无第三方复现）** |
 | 真实环境多步端到端 | OSWorld small39：原跑 9/39=23.1%，fix1 后合并 **10/39=25.6%**（可运行 10/35=28.6%，4 题环境错误）；真实 macOS 多步：① 20-task scripted bench（12 Calculator AX-first + 8 Safari 本地 counter fixture OCR）：**20/20 任务成功**，97 步全部真实 System Events 点击（无模拟），97/97 走 RuleSelector 确定性快路径，步 p50 1122.3ms / p95 1656.9ms，wall 165.9s；② 2-task pilot（Qwen 路由，AX-first）：2/2，p50 1645.5ms / p95 3013.8ms。均为每步显式指令，不是自主规划 benchmark；小样本/限定场景，不能代表广义 Skydive 能力 | **真实多步执行+验证已跑通（20/20 rule fast-path）；缺自主规划/Qwen 泛化多步基准** |
 | 真实 macOS 窗口单步（pipeline，非端到端） | 2026-12-21 20 题（TextEdit+Safari 真实窗口）18/20=90% 是**预测点击点落在目标 OCR 框内的单步选中率**，不是真实应用结果；12-22 发现窗口相对坐标未加窗口原点、且默认 CG helper 点击事件未实际送达（osascript System Events 点击验证有效）；已修复 pipeline 默认点击后端与坐标映射；历史 18/20 不应读作真实点击成功率；see→click p50 1946.7ms / p95 3681.4ms 仅历史参考 | **口径已修正（非真实结果）；需用修复版重跑单步基准** |
 | 合成环境回归（仅回归测试） | MockOS clean-51 98.25%（N=28）；MockOS-Hard 16 题 100%（guard 修复后）；小 planner clean-51 5-fold 37/51=72.5%（n=51）；Planner Arm D：D1 PARTIAL/FLAT，D2 单次 8/9·16/16 → 同种子复现 6/9·16/16（in-domain Hard 16/16 稳定） | **仅回归，不代表真实泛化** |
