@@ -1,6 +1,20 @@
 # skydive-lite — status snapshot
 
-_Auto-refreshed 2026-12-22 11:24._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
+_Auto-refreshed 2026-12-22 11:31._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
+
+## Skydive parity progress (real-time measured KPI)
+
+**35.8%** — Skydive 达成度 = 真实测量 KPI / 目标值（capped 0..1）按权重平均；缺数据=0；文件存在/报告数量/合成刷分不计分。目标是工程目标（非 Skydive 官方数字），每项都列出处与时间。
+
+_Recomputed from result files at 2026-12-22 11:31:17; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
+
+| Pillar | Weight | Achieved | Measured → target |
+|---|---:|---:|---|
+| 单步定位（真实基准，部署口径） | 25% | **84.1%** | SS-Pro 1,581 side1920 live HTTP (best valid): 46.81 -> 60.0; SSv2 desktop-334 live HTTP: 95.81 -> 95.0; Atypical 1,000 side1920 (valid): 46.7 -> 60.0; PointerBench orig 1,500 (valid): 44.4 -> 55.0 |
+| 真实环境端到端任务成功率 | 30% | **21.4%** | OSWorld small39 (real env): 25.64 -> 60.0; 真实 macOS 应用连续多步: no data -> 60.0 |
+| 真实窗口端到端延迟上限内 | 20% | **18.6%** | real-window see→click p50: 1946.7 -> 300.0; real-window see→click p95: 3681.4 -> 800.0 |
+| 语音安全可用 | 15% | **30.8%** | cascade 话停→首音 median: 1055.0 -> 650.0; 真实麦克风 + 写动作确认可用 (0/1): 0.0 -> 1.0 |
+| 稳定交付（真实运行证据） | 10% | **0.0%** | 24h 无人机队验收通过 (0/1): 0.0 -> 1.0; 第三方独立复现 (0/1): 0.0 -> 1.0; 真实 macOS e2e 结果已产出 (0/1): 0.0 -> 1.0 |
 
 ## Product readiness
 
@@ -27,8 +41,7 @@ _Auto-refreshed 2026-12-22 11:24._  **Self-reported; no third-party reproduction
 
 ## Internal research activity ledger (NOT product completeness)
 
-Internal milestone-weighted activity score: **76** (auto, 自动核验 2026-12-22 11:24).
-It counts internal milestones/artifacts (including negative results and reports), not ability, not progress toward Skydive parity.
+_Legacy internal milestone-weighted activity score: 76 (auto, 自动核验 2026-12-22 11:31). It counts internal milestones/artifacts (including negative results and reports), not ability and NOT Skydive parity; kept only for project bookkeeping._
 
 | Track | Activity score | Internal note |
 |---|---:|---|
