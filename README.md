@@ -2,11 +2,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Repos](https://img.shields.io/badge/repos-8-2563eb.svg)](#the-8-repositories)
-[![ScreenSpot-Pro](https://img.shields.io/badge/ScreenSpot--Pro%20full-67.68%25-2563eb.svg)](https://github.com/a2783187493-boop/skydive-grounder)
-[![ScreenSpot-v2](https://img.shields.io/badge/ScreenSpot--v2%20full-93.95%25-16a34a.svg)](https://github.com/a2783187493-boop/skydive-grounder)
+[![Status: research material](https://img.shields.io/badge/status-research%20material%20%C2%B7%20not%20product--ready-f59e0b.svg)](#product-readiness)
+[![Self-reported](https://img.shields.io/badge/results-self--reported%20%C2%B7%20no%20third--party%20repro-6b7280.svg)](#product-readiness)
 
 **An open-source, local-first GUI agent stack — a small-model answer to the "Skydive-style" experience:
 see the screen → decide → click → talk, with 0.8B–2B grounders and a local Qwen4 planner.**
+
+> **Status (2026-12-22): 研究素材阶段 — 未产品就绪。All numbers are self-reported with no third-party reproduction yet; Grounder figures are self-tuned on the same splits they report (not official-leaderboard SOTA). Real-environment multi-step evidence is OSWorld small39 9/39=23.1% (stop-loss); MockOS is a synthetic regression suite only. Stream real-arm validation is missing; the speculative voice pilot has action drift 3–4/7 on n=7 and must not be used for clicks/typing. Repos are reports + as-run scripts, not a turnkey package. See [Product readiness](#product-readiness).**
 
 This is the umbrella repository: the map, the headline numbers, and links to all eight component repos
 (five of them brand-new alongside this one). Everything is runnable on consumer hardware — a Mac Studio
@@ -18,14 +20,14 @@ and consumer GPUs — with no paid API required for the core loop.
 
 | Track | Repository | What's inside | Headline |
 |---|---|---|---|
-| 1 · Grounder | **[skydive-grounder](https://github.com/a2783187493-boop/skydive-grounder)** | UI-Venus-1.5-2B recipe + Solfan 0.8B companion | **67.68% ScreenSpot-Pro full** · **93.95% ScreenSpot-v2 full** · Solfan 0.8B 61.23% |
+| 1 · Grounder | **[skydive-grounder](https://github.com/a2783187493-boop/skydive-grounder)** | UI-Venus-1.5-2B recipe + Solfan 0.8B companion | Self-reported: 67.68% SS-Pro (gated, same-split tuning) · 93.95% SSv2 full · Solfan 0.8B 61.23% gated; **deployment side1920: UIV 46.81% / Solfan 40.67%** |
 | 1 · Robustness study | **[gui-style-drift](https://github.com/a2783187493-boop/gui-style-drift)** | paraphrase dataset (HF) + findings | terse paraphrases cost **−9 to −11 pp**; nothing text-side fixes it |
 | 2 · Data & training | **[skydive-train](https://github.com/a2783187493-boop/skydive-train)** | GP-relational data pipeline, LoRA trainers, preregs + verdicts | v1 SUCCESS → v2 PARTIAL → v3 STOP → UIV-LoRA NULL → **line closed** |
 | 3 · Streaming pipeline | **[skydive-peek](https://github.com/a2783187493-boop/skydive-peek)** | ScreenCaptureKit frame cache, AX-first, wait_change, incremental OCR, CGEvent, voice bridge | see→click **59–125 ms** in-session · capture 4.3 ms |
-| 4 · Multi-step agent | **[skydive-agent](https://github.com/a2783187493-boop/skydive-agent)** | MockOS, MockOS-Hard (16 tasks), OSWorld harness, guards | MockOS 50/51 · MockOS-Hard **192/192 (100%)** after guard fix |
-| 5 · Voice | **[skydive-voice](https://github.com/a2783187493-boop/skydive-voice)** | Silero VAD → SenseVoice-Small → Qwen4 → MeloTTS, speculative-prefill bench | speech-end → first audio **1.05 s** median |
+| 4 · Multi-step agent | **[skydive-agent](https://github.com/a2783187493-boop/skydive-agent)** | MockOS, MockOS-Hard (16 tasks), OSWorld harness, guards | Synthetic only: MockOS 50/51 · Hard 16/16; **real OSWorld small39 9/39=23.1%** |
+| 5 · Voice | **[skydive-voice](https://github.com/a2783187493-boop/skydive-voice)** | Silero VAD → SenseVoice-Small → Qwen4 → MeloTTS, speculative-prefill bench | cascade **1.05 s**; speculative pilot n=7 (action drift 3–4/7; not for side-effecting actions) |
 | 6 · Inference & Qwen4 | **[skydive-inference](https://github.com/a2783187493-boop/skydive-inference)** | engine bench, Basalt batch scripts, Qwen4 sustained-load report | basalt 35B-A3B: 161 / 370–473 / 1088+ tok/s (5060Ti / 5070 / 5090) |
-| 7 · Fleet & orchestration | **[skydive-fleet](https://github.com/a2783187493-boop/skydive-fleet)** | watchdog, realtime failover router, dashboard, autopilot cadence, audit | 7 Basalt endpoints · 50% GPU-h actually used (audit) |
+| 7 · Fleet & orchestration | **[skydive-fleet](https://github.com/a2783187493-boop/skydive-fleet)** | watchdog, realtime failover router, dashboard, autopilot cadence, audit | 9 endpoints configured; day gaps under 24h observation; audit 50% GPU-h day |
 
 Each repo has its own **demo** (GIF / chart / screenshot) — start with:
 
