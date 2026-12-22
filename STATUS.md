@@ -1,12 +1,12 @@
 # skydive-lite — status snapshot
 
-_Auto-refreshed 2026-12-22 12:44._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
+_Auto-refreshed 2026-12-22 12:45._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
 
 ## Skydive parity progress (real-time measured KPI)
 
 **44.9%** — Skydive 达成度 = 真实测量 KPI / 目标值（capped 0..1，按样本量折扣）按权重平均；缺数据=0；文件存在/报告数量/合成刷分不计分；小样本目标（n<min_n）按 n/min_n 打折，避免 pilot 虚跳。目标是工程目标（非 Skydive 官方数字），每项都列出处与时间。
 
-_Recomputed from result files at 2026-12-22 12:44:36; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
+_Recomputed from result files at 2026-12-22 12:45:17; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
 
 | Pillar | Weight | Achieved | Measured → target |
 |---|---:|---:|---|
@@ -30,7 +30,7 @@ _Recomputed from result files at 2026-12-22 12:44:36; missing data counts as 0; 
 | 合成环境回归（仅回归测试） | MockOS clean-51 98.25%（N=28）；MockOS-Hard 16 题 100%（guard 修复后）；小 planner clean-51 5-fold 37/51=72.5%（n=51）；Planner Arm D：D1 PARTIAL/FLAT，D2 单次 8/9·16/16 → 同种子复现 6/9·16/16（in-domain Hard 16/16 稳定） | **仅回归，不代表真实泛化** |
 | 流式端到端 p50/p95 | synthetic see→click 59–125ms（in-session）；stream_opt A/B 复测 NEGATIVE（cascade p50 363.5ms）；real 臂因锁屏 INVALID；真实 macOS 20-task bench 步 p50 1122.3ms / p95 1656.9ms（全部 rule 快路径 + System Events 真实点击）；pilot（Qwen 路由）p50 1645.5ms / p95 3013.8ms | **真实链路延迟仍高于目标（p50 1.12s vs 300ms）；无产品级端到端延迟** |
 | 语音 | cascade 话停→首音 median 1.05s；speculative early-commit n=7 无留出集、action 一致仅 3–4/7（漂移 3–4/7）；真实麦克风未测 | **不可用于有副作用动作（投机提交不得用于点击/输入）** |
-| 机队 SLO / 交付 | 24h 无人值守稳定观察期未满（约 1h）；9 个公开仓为报告+as-run 脚本（非 turnkey）；无第三方复现、无自研权重发布；真实 macOS pilot/bench 结果与脚本待公开发布；HF 数据集 0 like；12:36 已撤销误加的合成冻结，basalt/splash/mac 自动续排恢复 | **未交付** |
+| 机队 SLO / 交付 | 24h 无人值守稳定观察期未满（约 1h）；9 个公开仓为报告+as-run 脚本（非 turnkey）；无第三方复现、无自研权重发布；真实 macOS pilot/bench 脚本与结果已公开推送（skydive-agent a272912）；HF 数据集 0 like；12:36 已撤销误加的合成冻结，basalt/splash/mac 自动续排恢复 | **未交付** |
 
 ### Results by evidence level
 
