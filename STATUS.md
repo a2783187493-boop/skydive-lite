@@ -1,12 +1,12 @@
 # skydive-lite — status snapshot
 
-_Auto-refreshed 2026-12-22 12:07._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
+_Auto-refreshed 2026-12-22 12:08._  **Self-reported; no third-party reproduction yet. Not a turnkey package.**
 
 ## Skydive parity progress (real-time measured KPI)
 
-**37.8%** — Skydive 达成度 = 真实测量 KPI / 目标值（capped 0..1，按样本量折扣）按权重平均；缺数据=0；文件存在/报告数量/合成刷分不计分；小样本目标（n<min_n）按 n/min_n 打折，避免 pilot 虚跳。目标是工程目标（非 Skydive 官方数字），每项都列出处与时间。
+**41.1%** — Skydive 达成度 = 真实测量 KPI / 目标值（capped 0..1，按样本量折扣）按权重平均；缺数据=0；文件存在/报告数量/合成刷分不计分；小样本目标（n<min_n）按 n/min_n 打折，避免 pilot 虚跳。目标是工程目标（非 Skydive 官方数字），每项都列出处与时间。
 
-_Recomputed from result files at 2026-12-22 12:07:24; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
+_Recomputed from result files at 2026-12-22 12:08:08; missing data counts as 0; reports/file counts/synthetic training sweeps are NOT scored._
 
 | Pillar | Weight | Achieved | Measured → target |
 |---|---:|---:|---|
@@ -14,7 +14,7 @@ _Recomputed from result files at 2026-12-22 12:07:24; missing data counts as 0; 
 | 真实环境端到端任务成功率 | 30% | **26.4%** | OSWorld small39 (real env): 25.64 -> 60.0; 真实 macOS 应用连续多步（n<20 按 n/20 样本折扣）: 100.0 [n=2, sample_factor=0.1] -> 60.0 |
 | 真实窗口端到端延迟上限内 | 20% | **18.6%** | real-window see→click p50: 1946.7 -> 300.0; real-window see→click p95: 3681.4 -> 800.0 |
 | 语音安全可用 | 15% | **30.8%** | cascade 话停→首音 median: 1055.0 -> 650.0; 真实麦克风 + 写动作确认可用 (0/1): 0.0 -> 1.0 |
-| 稳定交付（真实运行证据） | 10% | **0.0%** | 24h 无人机队验收通过 (0/1): 0.0 -> 1.0; 第三方独立复现 (0/1): 0.0 -> 1.0; 真实 macOS e2e 结果已公开推送 (0/1): 0.0 -> 1.0 |
+| 稳定交付（真实运行证据） | 10% | **33.3%** | 24h 无人机队验收通过 (0/1): 0.0 -> 1.0; 第三方独立复现 (0/1): 0.0 -> 1.0; 真实 macOS e2e 结果已公开推送 (0/1): 1.0 -> 1.0 |
 
 ## Product readiness
 
