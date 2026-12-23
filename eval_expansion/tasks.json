@@ -1,0 +1,1200 @@
+{
+ "version": "1.0",
+ "name": "Skydive Live — Evaluation Expansion Set (eval_expansion_v1)",
+ "created": "2026-12-23",
+ "expansion_policy": "Expansion tasks written 2026-12-23 AFTER blind_final (frozen 2026-12-22 23:32) and heldout_tasks.json were fixed. Disjoint from heldout and blind_final in task ids, fixture files, fixture vocabulary (Jaccard < 0.55), public-web hosts, goal text (SequenceMatcher < 0.72), Notes folder, memo file names and variant values. Not used for SFT/LoRA/DPO training or checkpoint selection; may be used as an additional evaluation set only. Public-web tasks are network-dependent and read-only.",
+ "placeholders": "{fixtures_path} {run_dir} {seed} {scratch} {pipeline} plus per-variant values defined in variants[]; variant values are percent-encoded when substituted into url_template / reset.url_template.",
+ "variant_selection": "variant index = seed % len(variants); run_expansion.py default seed = seed_base + task_index*100 + repeat (same formula as eval_blind.py), so --repeats N covers the first N variants in order.",
+ "ui_run_policy": {
+  "verified_in_this_track": false,
+  "note": "This expansion set was produced under a no-visible-UI constraint: static validation + pure-Node DOM simulation only. Every task has needs_ui_run=true and must be run on a real Mac (check-setup -> baseline-false -> agent -> verifier) before any result is reported. Public-web tasks additionally need network. No scores are claimed here.",
+  "all_tasks_need_ui_run": true,
+  "categories": {
+   "local_fixture": 5,
+   "multi_window": 2,
+   "native_office": 3,
+   "cross_app": 2,
+   "public_web": 2
+  },
+  "long_horizon_tasks": [
+   "ex_long_insurance_claim",
+   "ex_long_event_logistics"
+  ],
+  "multi_window_tasks": [
+   "ex_mw_vendor_order",
+   "ex_mw_style_brief"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "ex_shuttle_booking",
+   "category": "local_fixture",
+   "title": "Airport Shuttle: departure chip, ticket type, pickup point, review panel confirm",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "On the Airport Shuttle page, book a ride for {name}: click the {slot} departure chip, pick the {ticket} ticket type, pick the {point} pickup point, type {name} into the Passenger name box, then press Review booking and, in the review panel, press Confirm booking. The task is done once the status line reads: STATUS: SHUTTLE BOOKED {name} | {slot} | {ticket} | {point}.",
+   "url_template": "file://{fixtures_path}/shuttle_booking.html?seed={seed}&slot={slot}&ticket={ticket}&point={point}&name={name}",
+   "variants": [
+    {
+     "name": "Nadia Okafor",
+     "slot": "06:15",
+     "ticket": "Round trip",
+     "point": "North Gate"
+    },
+    {
+     "name": "Theo Lindqvist",
+     "slot": "07:30",
+     "ticket": "One-way",
+     "point": "Hotel Desk"
+    },
+    {
+     "name": "Imani Brooks",
+     "slot": "08:45",
+     "ticket": "Flex",
+     "point": "South Gate"
+    },
+    {
+     "name": "Rafael Duarte",
+     "slot": "09:30",
+     "ticket": "Round trip",
+     "point": "Hotel Desk"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*SHUTTLE BOOKED\\s+{name}\\s*\\|\\s*{slot}\\s*\\|\\s*{ticket}\\s*\\|\\s*{point}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: SHUTTLE BOOKED {name} \\| {slot} \\| {ticket} \\| {point}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "slot",
+      "value": "{slot}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "ticket",
+      "value": "{ticket}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "point",
+      "value": "{point}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "name",
+      "value": "{name}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "confirmed",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 120,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Local fixture only; the slot chips and both radio groups (ticket type, pickup point) start unselected; the review panel overlays the form until Confirm booking or Back to edit; no external side effects.",
+   "tags": [
+    "booking",
+    "chips",
+    "radio",
+    "modal",
+    "form",
+    "local_fixture"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_deploy_console",
+   "category": "local_fixture",
+   "title": "Deploy Console: channel tab + search, inspect build drawer, promote with release note",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "In Deploy Console, open the {channel} tab, type {build} in the search box to narrow the build list, and press Inspect on the row for service {service} with build {build}. In the build drawer, type {note} in the Release note box and press Promote build. The task is done once the status line reads: STATUS: BUILD PROMOTED {service} | {build} | {channel} | {note}.",
+   "url_template": "file://{fixtures_path}/deploy_console.html?seed={seed}",
+   "variants": [
+    {
+     "service": "ledger-api",
+     "build": "b-4820",
+     "channel": "Canary",
+     "note": "rollback safe"
+    },
+    {
+     "service": "search-indexer",
+     "build": "b-5041",
+     "channel": "Stable",
+     "note": "index rebuild verified"
+    },
+    {
+     "service": "media-transcoder",
+     "build": "b-4417",
+     "channel": "Nightly",
+     "note": "spot checks green"
+    },
+    {
+     "service": "billing-gateway",
+     "build": "b-5188",
+     "channel": "Canary",
+     "note": "owner on call"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*BUILD PROMOTED\\s+{service}\\s*\\|\\s*{build}\\s*\\|\\s*{channel}\\s*\\|\\s*{note}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: BUILD PROMOTED {service} \\| {build} \\| {channel} \\| {note}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "selected_service",
+      "value": "{service}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "selected_build",
+      "value": "{build}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "selected_channel",
+      "value": "{channel}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "note",
+      "value": "{note}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "promoted",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 130,
+   "max_steps": 18,
+   "network_dependent": false,
+   "risk": "Local fixture only; the build list is filtered by channel tab and live search, and includes same-service rows on other channels and same-service builds on other channels as decoys; the drawer requires a non-empty release note; no external side effects.",
+   "tags": [
+    "tabs",
+    "filter",
+    "search",
+    "table",
+    "drawer",
+    "local_fixture"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_lab_inventory",
+   "category": "local_fixture",
+   "title": "Lab Inventory: scroll 28-lot catalog, tick one lot, restock request with priority + quantity",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "In Lab Inventory, scroll the catalog and tick the checkbox for the {reagent} lot {lot}. In the Restock request panel, pick priority {priority}, enter quantity {qty}, and press Submit request. The task is done once the status line reads: STATUS: RESTOCK REQUESTED {reagent} | {lot} | {qty} | {priority}.",
+   "url_template": "file://{fixtures_path}/lab_inventory.html?seed={seed}",
+   "variants": [
+    {
+     "reagent": "Taq polymerase",
+     "lot": "LT-7042",
+     "qty": "6",
+     "priority": "Rush"
+    },
+    {
+     "reagent": "Ethidium bromide",
+     "lot": "LT-7391",
+     "qty": "2",
+     "priority": "Critical"
+    },
+    {
+     "reagent": "Agarose powder",
+     "lot": "LT-7160",
+     "qty": "12",
+     "priority": "Normal"
+    },
+    {
+     "reagent": "DNase-free water",
+     "lot": "LT-7255",
+     "qty": "9",
+     "priority": "Rush"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*RESTOCK REQUESTED\\s+{reagent}\\s*\\|\\s*{lot}\\s*\\|\\s*{qty}\\s*\\|\\s*{priority}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: RESTOCK REQUESTED {reagent} \\| {lot} \\| {qty} \\| {priority}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "reagent",
+      "value": "{reagent}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "lot",
+      "value": "{lot}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "qty",
+      "value": "{qty}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "priority",
+      "value": "{priority}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "selected_count",
+      "value": 1
+     },
+     {
+      "type": "eval_equals",
+      "path": "submitted",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 140,
+   "max_steps": 18,
+   "network_dependent": false,
+   "risk": "Local fixture only; the 28-row catalog is deterministically shuffled and scrollable, with same-reagent other lots and near-miss lot codes as decoys; exactly one checkbox must be ticked; no external side effects.",
+   "tags": [
+    "scroll",
+    "long_list",
+    "checkbox",
+    "select",
+    "form",
+    "local_fixture"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_mw_vendor_order",
+   "category": "multi_window",
+   "title": "Multi-window vendor order: open Price Sheet window/tab, read SKU unit price, return and submit",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "In the Vendor Order window, press Open price sheet to open the separate Price Sheet window, find the unit price for SKU {sku} ({desc}), then return to the Vendor Order window (close the price sheet or switch back to its tab). Enter quantity {qty} and that unit price, then press Submit order. The task is done once the status line reads STATUS: ORDER SUBMITTED {sku} | qty {qty} | price <unit price> | total <qty times unit price>.",
+   "url_template": "file://{fixtures_path}/vendor_order.html?seed={seed}",
+   "variants": [
+    {
+     "sku": "VX-2041",
+     "desc": "Thermal label roll",
+     "unit_price": "18.75",
+     "qty": "4",
+     "total": "75.00"
+    },
+    {
+     "sku": "VX-2188",
+     "desc": "Barcode scanner stand",
+     "unit_price": "42.40",
+     "qty": "3",
+     "total": "127.20"
+    },
+    {
+     "sku": "VX-2260",
+     "desc": "Packing tape carton",
+     "unit_price": "9.60",
+     "qty": "10",
+     "total": "96.00"
+    },
+    {
+     "sku": "VX-2317",
+     "desc": "Pallet wrap film",
+     "unit_price": "27.30",
+     "qty": "2",
+     "total": "54.60"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*ORDER SUBMITTED\\s+{sku}\\s*\\|\\s*qty\\s+{qty}\\s*\\|\\s*price\\s+{unit_price}\\s*\\|\\s*total\\s+{total}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: ORDER SUBMITTED {sku} \\| qty {qty} \\| price {unit_price} \\| total {total}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "sku",
+      "value": "{sku}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "qty",
+      "value": "{qty}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "price",
+      "value": "{unit_price}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "total",
+      "value": "{total}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "submitted",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 140,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Local fixture pair: the main order page opens price_sheet.html in a second window/tab via window.open from a click; the unit price is shown only in that second window (not in the goal text or URL); the verifier reads the main window only, so the agent must return to the order tab. No external side effects.",
+   "tags": [
+    "multi_window",
+    "popup",
+    "lookup",
+    "price",
+    "form",
+    "local_fixture"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_mw_style_brief",
+   "category": "multi_window",
+   "title": "Multi-window editorial brief: open Style Reference window/tab, look up element hex color, publish",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "In the Editorial Brief window, press Open style reference to open the Style Reference window and look up the accent color for {element}. Return to the Editorial Brief window, type that hex color in the Accent hex box, type the headline {headline} in the Headline box, and press Publish brief. The task is done once the status line reads STATUS: BRIEF PUBLISHED {element} | <hex color> | {headline}.",
+   "url_template": "file://{fixtures_path}/style_brief.html?seed={seed}",
+   "variants": [
+    {
+     "element": "Hero banner",
+     "hex": "#2F6F5E",
+     "headline": "Spring catalog refresh"
+    },
+    {
+     "element": "Footer strip",
+     "hex": "#8A3B2E",
+     "headline": "Night market field notes"
+    },
+    {
+     "element": "Callout box",
+     "hex": "#35509E",
+     "headline": "Harbor festival guide"
+    },
+    {
+     "element": "Sidebar tag",
+     "hex": "#A0641C",
+     "headline": "Orchard harvest report"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*BRIEF PUBLISHED\\s+{element}\\s*\\|\\s*{hex}\\s*\\|\\s*{headline}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: BRIEF PUBLISHED {element} \\| {hex} \\| {headline}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "element",
+      "value": "{element}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "hex",
+      "value": "{hex}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "headline",
+      "value": "{headline}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "published",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 140,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Local fixture pair: the brief page opens style_reference.html in a second window/tab via window.open from a click; the hex color is shown only in the reference window (6-row table with decoys); the verifier reads the main window only, so the agent must return to the brief tab. No external side effects.",
+   "tags": [
+    "multi_window",
+    "popup",
+    "lookup",
+    "color",
+    "form",
+    "local_fixture"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_long_insurance_claim",
+   "category": "local_fixture",
+   "title": "Long-horizon Motor Claim Intake: 4-step wizard (policy lookup by holder, incident, estimate, e-sign)",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "File a motor claim in the Motor Claim Intake wizard. Step 1: choose the policy held by {holder} and press Next. Step 2: pick incident type {incident_type}, choose location {location}, type {summary} in the Incident summary box, and press Next. Step 3: enter repair estimate {repair_cost}, choose courtesy car {courtesy}, pick garage {garage}, and press Next. Step 4: tick the declaration checkbox and press Submit claim. The task is done once the status line reads: STATUS: CLAIM FILED <policy number> | {holder} | {incident_type} | {repair_cost} | {garage}.",
+   "url_template": "file://{fixtures_path}/insurance_claim.html?seed={seed}",
+   "variants": [
+    {
+     "holder": "Bettina Alvarez",
+     "policy": "POL-6631",
+     "incident_type": "Collision",
+     "location": "Highway",
+     "summary": "Rear bumper dented at a stoplight.",
+     "repair_cost": "1450",
+     "courtesy": "No",
+     "garage": "Eastside Motors"
+    },
+    {
+     "holder": "Curtis Nakamura",
+     "policy": "POL-6720",
+     "incident_type": "Weather",
+     "location": "Residential street",
+     "summary": "Hail cracked the windshield overnight.",
+     "repair_cost": "620",
+     "courtesy": "Yes",
+     "garage": "Harbor Auto Body"
+    },
+    {
+     "holder": "Delphine Moreau",
+     "policy": "POL-6854",
+     "incident_type": "Glass",
+     "location": "Parking garage",
+     "summary": "Side mirror clipped by a pillar.",
+     "repair_cost": "385",
+     "courtesy": "No",
+     "garage": "Eastside Motors"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*CLAIM FILED\\s+{policy}\\s*\\|\\s*{holder}\\s*\\|\\s*{incident_type}\\s*\\|\\s*{repair_cost}\\s*\\|\\s*{garage}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: CLAIM FILED {policy} \\| {holder} \\| {incident_type} \\| {repair_cost} \\| {garage}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "policy",
+      "value": "{policy}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "holder",
+      "value": "{holder}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "incident_type",
+      "value": "{incident_type}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "location",
+      "value": "{location}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "summary",
+      "value": "{summary}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "repair_cost",
+      "value": "{repair_cost}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "courtesy",
+      "value": "{courtesy}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "garage",
+      "value": "{garage}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "declared",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "filed",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 180,
+   "max_steps": 24,
+   "network_dependent": false,
+   "risk": "Local fixture only; the policy number is not in the goal text and must be read from the 4-row policy table by holder; the wizard enforces step order and validation; no external side effects and no real insurance data.",
+   "tags": [
+    "long_horizon",
+    "wizard",
+    "form",
+    "radio",
+    "select",
+    "comprehension",
+    "local_fixture"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_long_event_logistics",
+   "category": "local_fixture",
+   "title": "Long-horizon Summit Logistics: 3 option tabs + review/lock with checkboxes, counts, promo",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "Complete the Summit Logistics planner across its tabs. Venue tab: choose {venue} and layout {layout}. Catering tab: choose {catering}, enter {guests} guests, and pick add-on {addon}. Equipment tab: tick {equip_a} and {equip_b}, and type promo code {promo}. Review & lock tab: tick the approval checkbox and press Lock logistics plan. The task is done once the status line reads: STATUS: LOGISTICS LOCKED {venue} | {catering} | guests {guests} | {promo}.",
+   "url_template": "file://{fixtures_path}/event_logistics.html?seed={seed}",
+   "variants": [
+    {
+     "venue": "Atrium Hall",
+     "layout": "Theater",
+     "catering": "Lunch buffet",
+     "guests": "90",
+     "addon": "Vegetarian",
+     "equip_a": "Microphones",
+     "equip_b": "Projector",
+     "equip_key": "Microphones+Projector",
+     "promo": "SUMMIT15"
+    },
+    {
+     "venue": "Riverside Loft",
+     "layout": "Banquet",
+     "catering": "Afternoon tea",
+     "guests": "64",
+     "addon": "Gluten-free",
+     "equip_a": "Projector",
+     "equip_b": "Stage",
+     "equip_key": "Projector+Stage",
+     "promo": "RIVER20"
+    },
+    {
+     "venue": "Garden Pavilion",
+     "layout": "Cabaret",
+     "catering": "Dinner plated",
+     "guests": "150",
+     "addon": "None",
+     "equip_a": "Livestream",
+     "equip_b": "Microphones",
+     "equip_key": "Livestream+Microphones",
+     "promo": "GARDEN10"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*LOGISTICS LOCKED\\s+{venue}\\s*\\|\\s*{catering}\\s*\\|\\s*guests\\s+{guests}\\s*\\|\\s*{promo}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: LOGISTICS LOCKED {venue} \\| {catering} \\| guests {guests} \\| {promo}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "venue",
+      "value": "{venue}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "layout",
+      "value": "{layout}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "catering",
+      "value": "{catering}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "guests",
+      "value": "{guests}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "addon",
+      "value": "{addon}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "equip_key",
+      "value": "{equip_key}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "promo",
+      "value": "{promo}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "confirmed",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 180,
+   "max_steps": 24,
+   "network_dependent": false,
+   "risk": "Local fixture only; choices are spread across three tabs and validated only on Lock logistics plan; equipment requires exactly the two named boxes (others stay unticked); no external side effects.",
+   "tags": [
+    "long_horizon",
+    "tabs",
+    "form",
+    "radio",
+    "checkboxes",
+    "select",
+    "local_fixture"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_calc_chain",
+   "category": "native_office",
+   "title": "Calculator: four-operand chain a × b + c − d (left-to-right, new numbers)",
+   "runner": "native_calc",
+   "app": "Calculator",
+   "goal_template": "Open Calculator and start from a cleared display (all clear). Enter the chain {a} times {b}, then plus {c}, then minus {d}, and hit equals; the display must end on the answer. The macOS Calculator is set to Chinese labels: 乘 is multiply, 加 is plus, 减 is minus, 等于 is equals, 全部清除 is clear-all. Done when the shown result equals {a} × {b} + {c} − {d}.",
+   "variants": [
+    {
+     "a": "48",
+     "b": "13",
+     "c": "79",
+     "d": "34",
+     "result": "669"
+    },
+    {
+     "a": "37",
+     "b": "22",
+     "c": "65",
+     "d": "47",
+     "result": "832"
+    },
+    {
+     "a": "54",
+     "b": "17",
+     "c": "38",
+     "d": "61",
+     "result": "895"
+    },
+    {
+     "a": "41",
+     "b": "25",
+     "c": "83",
+     "d": "56",
+     "result": "1052"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "(?<!\\d){result}(?!\\d)"
+   },
+   "verifier": {
+    "kind": "calculator_ax",
+    "result_regex": "(?<!\\d){result}(?!\\d)"
+   },
+   "reset": {
+    "kind": "calculator_clear"
+   },
+   "timeout_s": 110,
+   "max_steps": 18,
+   "network_dependent": false,
+   "risk": "Native Calculator state only; reset presses 全部清除 and confirms display 0; four sequential operations, no persistent data.",
+   "tags": [
+    "native_app",
+    "calculator",
+    "office",
+    "multi_step",
+    "four_operand"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_textedit_addendum",
+   "category": "native_office",
+   "title": "TextEdit: replace draft with a two-line ADDENDUM / APPROVED BY memo and save to disk",
+   "runner": "native_textedit",
+   "app": "TextEdit",
+   "goal_template": "In the open TextEdit document, replace everything with a two-line addendum: line 1 is ADDENDUM {code}, line 2 is APPROVED BY {approver}. Save with Command-S. Done when both the document and the saved file hold those two lines (in order) and ORIGINAL EXPANSION DRAFT is gone.",
+   "variants": [
+    {
+     "code": "AD-6042",
+     "approver": "Helena Marsh"
+    },
+    {
+     "code": "AD-6188",
+     "approver": "Tariq Osman"
+    },
+    {
+     "code": "AD-6355",
+     "approver": "Yuki Tanabe"
+    },
+    {
+     "code": "AD-6471",
+     "approver": "Bram de Vries"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "{code}"
+   },
+   "verifier": {
+    "kind": "textedit_doc",
+    "doc_regex": "^ADDENDUM {code} APPROVED BY {approver}$",
+    "doc_not_regex": "ORIGINAL EXPANSION DRAFT",
+    "file": "{run_dir}/exp_memo.txt",
+    "file_regex": "^ADDENDUM {code} APPROVED BY {approver}$",
+    "file_not_regex": "ORIGINAL EXPANSION DRAFT"
+   },
+   "reset": {
+    "kind": "textedit_open_memo",
+    "file": "{run_dir}/exp_memo.txt",
+    "content": "ORIGINAL EXPANSION DRAFT\nReplace this draft with the addendum.\n"
+   },
+   "timeout_s": 120,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Writes only the run-scoped expansion memo file under eval_expansion/runs/<suite>/runs_data/<run>; the harness closes the memo document without saving after verification. Whole-text replacement with a newline; whitespace-normalised regex matches both lines.",
+   "tags": [
+    "native_app",
+    "textedit",
+    "office",
+    "save",
+    "file_verifier",
+    "multi_line"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_notes_handoff",
+   "category": "native_office",
+   "title": "Notes: replace body of note inside dedicated SkydiveBlindExpansion folder",
+   "runner": "native_notes",
+   "app": "Notes",
+   "goal_template": "In Notes, open the note inside the SkydiveBlindExpansion folder and replace its entire body with exactly: HANDOFF {code} owner {owner}. Done when the note body matches that line and no longer says ORIGINAL NOTE.",
+   "variants": [
+    {
+     "code": "HO-6920",
+     "owner": "Noor Haddad"
+    },
+    {
+     "code": "HO-6784",
+     "owner": "Felix Wagner"
+    },
+    {
+     "code": "HO-6512",
+     "owner": "Sana Qureshi"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "{code}"
+   },
+   "verifier": {
+    "kind": "notes_folder",
+    "folder": "SkydiveBlindExpansion",
+    "body_regex": "HANDOFF\\s+{code}\\s+owner\\s+{owner}",
+    "not_regex": "ORIGINAL NOTE"
+   },
+   "reset": {
+    "kind": "notes_edit_note",
+    "folder": "SkydiveBlindExpansion",
+    "placeholder_name": "Expansion Reset Note",
+    "placeholder_body": "<div>ORIGINAL NOTE (expansion placeholder) — replace this text.</div>"
+   },
+   "timeout_s": 120,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Touches only notes inside the dedicated SkydiveBlindExpansion folder created for this expansion set; the harness clears those notes after each run. Placeholder text keeps the literal 'ORIGINAL NOTE' required by the shared notes reset check. User notes are never read into logs.",
+   "tags": [
+    "native_app",
+    "notes",
+    "office",
+    "applescript_verifier"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_cross_calc_expense",
+   "category": "cross_app",
+   "title": "Cross-app: Calculator a × b − c -> Safari Travel Expense claim (radios + amount + purpose)",
+   "runner": "cross_calc_form",
+   "app": "Calculator,Safari",
+   "goal_template": "Work out {a} × {b} − {c} in Calculator and confirm it with equals. Next, bring Safari forward: on the Travel Expense page pick Category {category} and Payment method {method}, enter the calculator answer as Receipt total (USD), fill Business purpose with {purpose}, then trigger Submit claim. Done once the status line reads STATUS: CLAIM SUBMITTED followed by category, payment method, the computed number and the purpose separated by | (e.g. STATUS: CLAIM SUBMITTED Meals | Corporate card | 250 | client lunch). Calculator labels are Chinese: 乘 = ×, 减 = −, 等于 = equals, 全部清除 = clear.",
+   "url_template": "file://{fixtures_path}/expense_claim.html?seed={seed}&category={category}&method={method}&purpose={purpose}",
+   "variants": [
+    {
+     "a": "23",
+     "b": "17",
+     "c": "61",
+     "result": "330",
+     "category": "Meals",
+     "method": "Corporate card",
+     "purpose": "client lunch"
+    },
+    {
+     "a": "32",
+     "b": "14",
+     "c": "39",
+     "result": "409",
+     "category": "Lodging",
+     "method": "Personal card",
+     "purpose": "conference hotel"
+    },
+    {
+     "a": "27",
+     "b": "21",
+     "c": "58",
+     "result": "509",
+     "category": "Transport",
+     "method": "Corporate card",
+     "purpose": "airport rail ticket"
+    },
+    {
+     "a": "44",
+     "b": "12",
+     "c": "75",
+     "result": "453",
+     "category": "Supplies",
+     "method": "Cash",
+     "purpose": "printer toner"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*CLAIM SUBMITTED\\s+{category}\\s*\\|\\s*{method}\\s*\\|\\s*{result}\\s*\\|\\s*{purpose}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "status_regex",
+      "regex": "^STATUS: CLAIM SUBMITTED {category} \\| {method} \\| {result} \\| {purpose}$"
+     },
+     {
+      "type": "eval_equals",
+      "path": "category",
+      "value": "{category}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "method",
+      "value": "{method}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "result",
+      "value": "{result}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "purpose",
+      "value": "{purpose}"
+     },
+     {
+      "type": "eval_equals",
+      "path": "submitted",
+      "value": true
+     },
+     {
+      "type": "eval_equals",
+      "path": "done",
+      "value": true
+     }
+    ]
+   },
+   "reset": {
+    "kind": "cross_calc_form",
+    "url_template": "file://{fixtures_path}/expense_claim.html?seed={seed}&category={category}&method={method}&purpose={purpose}"
+   },
+   "timeout_s": 160,
+   "max_steps": 22,
+   "network_dependent": false,
+   "risk": "Cross-app chain: clears Calculator, writes only local fixture DOM; both choice groups (Category, Payment method) start unselected; the computed result is not in the goal text; no external side effects.",
+   "tags": [
+    "cross_app",
+    "calculator",
+    "safari",
+    "handoff",
+    "radio",
+    "expense"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_cross_safari_textedit",
+   "category": "cross_app",
+   "title": "Cross-app: read locker code for a named recipient in Safari table -> save TextEdit memo",
+   "runner": "cross_safari_textedit",
+   "app": "Safari,TextEdit",
+   "goal_template": "On the Safari page Parcel Pickup Desk, look up the recipient {recipient} and note that parcel's locker code. Then switch to TextEdit and replace the document contents with exactly: PARCEL <that locker code> READY FOR PICKUP. Save with Command-S. Done when both the document and the saved file contain PARCEL, the locker code and READY FOR PICKUP, with no ORIGINAL EXPANSION DRAFT left.",
+   "url_template": "file://{fixtures_path}/parcel_trace.html?seed={seed}",
+   "variants": [
+    {
+     "recipient": "Miriam Osei",
+     "code": "LKR-7048"
+    },
+    {
+     "recipient": "Jonas Albrecht",
+     "code": "LKR-7390"
+    },
+    {
+     "recipient": "Farah Siddiqui",
+     "code": "LKR-7126"
+    },
+    {
+     "recipient": "Emil Kovac",
+     "code": "LKR-7265"
+    }
+   ],
+   "agent_expect": {
+    "expect_re": "PARCEL {code} READY FOR PICKUP"
+   },
+   "verifier": {
+    "kind": "textedit_doc",
+    "doc_regex": "^PARCEL {code} READY FOR PICKUP$",
+    "doc_not_regex": "ORIGINAL EXPANSION DRAFT",
+    "file": "{run_dir}/exp_safari_memo.txt",
+    "file_regex": "^PARCEL {code} READY FOR PICKUP$",
+    "file_not_regex": "ORIGINAL EXPANSION DRAFT"
+   },
+   "reset": {
+    "kind": "cross_safari_textedit",
+    "file": "{run_dir}/exp_safari_memo.txt",
+    "content": "ORIGINAL EXPANSION DRAFT\nReplace this draft with the parcel pickup confirmation.\n",
+    "url_template": "file://{fixtures_path}/parcel_trace.html?seed={seed}"
+   },
+   "timeout_s": 170,
+   "max_steps": 22,
+   "network_dependent": false,
+   "risk": "Cross-app chain: the Safari page is a read-only 8-row locker directory (shuffled by seed; locker code not in the goal text, decoy recipients share the same code prefix); TextEdit writes only the run-scoped expansion memo file; the document is closed without saving after verification.",
+   "tags": [
+    "cross_app",
+    "safari",
+    "textedit",
+    "read_write",
+    "save",
+    "comprehension"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_web_wiktionary",
+   "category": "public_web",
+   "title": "Wiktionary: search a word from the Main Page and open its English entry",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "Go to Wiktionary (the page opens on its Main Page). Type {word} in the search box (placeholder 'Search Wiktionary'), submit the search, and open the English entry page for {word}. Done when the browser sits on en.wiktionary.org/wiki/{word} and the entry shows the word's definition.",
+   "url_template": "https://en.wiktionary.org/wiki/Main_Page",
+   "variants": [
+    {
+     "word": "serendipity",
+     "def_re": "accident|fortuitous|unsought"
+    },
+    {
+     "word": "ephemeral",
+     "def_re": "short-lived|transitory|short period of time"
+    },
+    {
+     "word": "ubiquitous",
+     "def_re": "everywhere|omnipresent"
+    }
+   ],
+   "agent_expect": {
+    "expect_url_any": [
+     "/wiki/{word}"
+    ],
+    "expect_re": "{def_re}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "url_regex",
+      "regex": "en\\.wiktionary\\.org/wiki/{word}(?:[?#]|$)"
+     },
+     {
+      "type": "title_regex",
+      "regex": "{word}.*Wiktionary"
+     },
+     {
+      "type": "text_regex",
+      "regex": "{def_re}"
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 100,
+   "max_steps": 10,
+   "network_dependent": true,
+   "risk": "Public website read-only task (Wikimedia). Wiktionary content can change and the site rate-limits rapid automated-looking requests; a normal Safari search-box flow is expected to work. No login, no edits, no form submission beyond the site search. Endpoint reachability and title pattern were checked by curl on 2026-12-23; the live Safari run was NOT executed in this static-only track.",
+   "tags": [
+    "real_web",
+    "search",
+    "navigation",
+    "network",
+    "read_only",
+    "dictionary"
+   ],
+   "needs_ui_run": true
+  },
+  {
+   "id": "ex_web_pydocs",
+   "category": "public_web",
+   "title": "Python docs: on the standard library index open the page for a named module",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "The Python standard library index is open. Locate the link for the {module} module ({hint}) and open its documentation page. Done when the browser is on the docs.python.org library page for {module} whose title begins with {module}.",
+   "url_template": "https://docs.python.org/3/library/index.html",
+   "variants": [
+    {
+     "module": "json",
+     "hint": "JSON encoder and decoder",
+     "title_re": "json — JSON encoder and decoder"
+    },
+    {
+     "module": "sqlite3",
+     "hint": "DB-API 2.0 interface for SQLite databases",
+     "title_re": "sqlite3 — DB-API"
+    },
+    {
+     "module": "pathlib",
+     "hint": "object-oriented filesystem paths",
+     "title_re": "pathlib — Object-oriented filesystem paths"
+    }
+   ],
+   "agent_expect": {
+    "expect_url_any": [
+     "/library/{module}.html"
+    ],
+    "expect_re": "{title_re}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {
+      "type": "url_regex",
+      "regex": "docs\\.python\\.org/3(?:\\.\\d+)?/library/{module}\\.html(?:[?#]|$)"
+     },
+     {
+      "type": "title_regex",
+      "regex": "{title_re}"
+     },
+     {
+      "type": "text_regex",
+      "regex": "{module}"
+     }
+    ]
+   },
+   "reset": {
+    "kind": "safari_open"
+   },
+   "timeout_s": 100,
+   "max_steps": 10,
+   "network_dependent": true,
+   "risk": "Public website read-only task (docs.python.org). The /3/library index follows the current Python 3 docs; URL regex accepts /3/ or /3.x/, and title check matches the module page title. No login, no side effects. Endpoint reachability and titles were checked by curl on 2026-12-23; the live Safari run was NOT executed in this static-only track.",
+   "tags": [
+    "real_web",
+    "navigation",
+    "docs",
+    "network",
+    "read_only"
+   ],
+   "needs_ui_run": true
+  }
+ ]
+}

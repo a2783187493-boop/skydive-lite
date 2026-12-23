@@ -1,0 +1,1086 @@
+{
+  "version": "1.0",
+  "name": "Skydive Live — Final Blind Evaluation Set (blind_final_v1)",
+  "created": "2026-12-23",
+  "blind_policy": "Final completely untouched blind set, frozen before any model evaluation. Written from scratch on 2026-12-23 after the 14 held-out tasks (heldout_tasks.json) and all training data (train/) were already fixed; disjoint task ids, fixtures (new HTML/CSS/JS, new domains, new ids/labels/wording), variant values, native expressions/codes/folders, and public websites (gutenberg.org, arxiv.org) from the held-out suite and from training trajectories/fixtures. No task here may be used for SFT/LoRA/DPO data, prompt tuning, rule-writing, model selection, or hyper-parameter selection. The 14 held-out tasks (heldout_tasks.json) remain the development/selection set. Any modification to this file or its fixtures invalidates prior blind results (FROZEN.sha256 is verified before every run).",
+  "placeholders": "{fixtures_path} {run_dir} {seed} {scratch} {pipeline} plus per-variant values defined in variants[]; variant values are percent-encoded when substituted into url_template / reset.url_template.",
+  "variant_selection": "variant index = seed % len(variants); eval_blind.py default seed = seed_base + task_index*100 + repeat, so --repeats 4 with seed_base 1000 covers all 4-variant tasks in order and --repeats 3 covers all 3-variant tasks.",
+  "tasks": [
+    {
+      "id": "bl_calendar_event",
+      "category": "local_fixture",
+      "title": "Team Calendar: pick day, time, room and title, confirm in modal dialog",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "In Team Calendar, create a new event: click the {day} day button, select the {time} option under Start time, type {title} into the Meeting title field, select the {room} option under Room, then click Add to calendar. In the confirmation dialog, click Confirm event. Success when the banner shows STATUS: EVENT CREATED {title} | {day} | {time} | {room}.",
+      "url_template": "file://{fixtures_path}/team_calendar.html?seed={seed}",
+      "variants": [
+        {
+          "title": "Design Review",
+          "day": "Wed 17",
+          "time": "14:30",
+          "room": "Room B"
+        },
+        {
+          "title": "Budget Sync",
+          "day": "Thu 18",
+          "time": "10:30",
+          "room": "Room C"
+        },
+        {
+          "title": "Client Demo",
+          "day": "Mon 15",
+          "time": "13:00",
+          "room": "Room A"
+        },
+        {
+          "title": "Retrospective",
+          "day": "Fri 19",
+          "time": "16:00",
+          "room": "Room B"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*EVENT CREATED\\s+{title}\\s*\\|\\s*{day}\\s*\\|\\s*{time}\\s*\\|\\s*{room}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: EVENT CREATED {title} \\| {day} \\| {time} \\| {room}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "title",
+            "value": "{title}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "day",
+            "value": "{day}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "time",
+            "value": "{time}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "room",
+            "value": "{room}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "confirmed",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 110,
+      "max_steps": 14,
+      "network_dependent": false,
+      "risk": "Local fixture only; choice groups (Start time, Room) start unselected; modal overlay covers the form until Confirm event or Cancel; no persistent side effects.",
+      "tags": [
+        "modal",
+        "dialog",
+        "form",
+        "radio",
+        "calendar",
+        "local_fixture"
+      ]
+    },
+    {
+      "id": "bl_expense_approval",
+      "category": "local_fixture",
+      "title": "Expense Desk: find row by employee + amount, approve with note in modal",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "In Expense Desk, find the pending expense for {employee} with amount {amount} (other rows may share the employee or the amount — match both). Click Approve on that row. In the Approve expense dialog, type {note} into the Approval note field and click Confirm approval. Success when the banner shows STATUS: APPROVED followed by the row's ref code, employee, amount and your note (for example: STATUS: APPROVED EXP-0000 | Name | 0 USD | note).",
+      "url_template": "file://{fixtures_path}/expense_desk.html?seed={seed}",
+      "variants": [
+        {
+          "employee": "Maya Chen",
+          "amount": "184 USD",
+          "ref": "EXP-4107",
+          "note": "billable to Atlas"
+        },
+        {
+          "employee": "Omar Haddad",
+          "amount": "93 USD",
+          "ref": "EXP-4128",
+          "note": "client dinner"
+        },
+        {
+          "employee": "Priya Nair",
+          "amount": "310 USD",
+          "ref": "EXP-4152",
+          "note": "conference fee"
+        },
+        {
+          "employee": "Lucas Meyer",
+          "amount": "57 USD",
+          "ref": "EXP-4166",
+          "note": "taxi reimbursement"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*APPROVED\\s+{ref}\\s*\\|\\s*{employee}\\s*\\|\\s*{amount}\\s*\\|\\s*{note}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: APPROVED {ref} \\| {employee} \\| {amount} \\| {note}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "approved_ref",
+            "value": "{ref}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "employee",
+            "value": "{employee}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "amount",
+            "value": "{amount}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "note",
+            "value": "{note}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 110,
+      "max_steps": 14,
+      "network_dependent": false,
+      "risk": "Local fixture only; 14-row table is row-shuffled by seed and contains same-employee and same-amount decoys; modal requires non-empty note; no external side effects.",
+      "tags": [
+        "table",
+        "comprehension",
+        "modal",
+        "approval",
+        "local_fixture"
+      ]
+    },
+    {
+      "id": "bl_survey_wizard",
+      "category": "local_fixture",
+      "title": "Customer Pulse Survey: 3-step wizard with radio validation and comment",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "Complete the Customer Pulse Survey (3 steps). Step 1: choose {source} and click Next. Step 2: choose {satisfaction} and click Next. Step 3: type {comment} into the comment box and click Submit survey. Success when the banner shows STATUS: SURVEY SUBMITTED {source} | {satisfaction} | {comment}.",
+      "url_template": "file://{fixtures_path}/pulse_survey.html?seed={seed}",
+      "variants": [
+        {
+          "source": "Recommendation",
+          "satisfaction": "Very satisfied",
+          "comment": "faster checkout"
+        },
+        {
+          "source": "Search engine",
+          "satisfaction": "Satisfied",
+          "comment": "clearer pricing"
+        },
+        {
+          "source": "Newsletter",
+          "satisfaction": "Neutral",
+          "comment": "more payment options"
+        },
+        {
+          "source": "Social media",
+          "satisfaction": "Dissatisfied",
+          "comment": "better search filters"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*SURVEY SUBMITTED\\s+{source}\\s*\\|\\s*{satisfaction}\\s*\\|\\s*{comment}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: SURVEY SUBMITTED {source} \\| {satisfaction} \\| {comment}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "source",
+            "value": "{source}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "satisfaction",
+            "value": "{satisfaction}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "comment",
+            "value": "{comment}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "submitted",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 120,
+      "max_steps": 16,
+      "network_dependent": false,
+      "risk": "Local fixture only; each Next click without a radio selection shows a validation error and stays on the step; no external side effects.",
+      "tags": [
+        "wizard",
+        "validation",
+        "radio",
+        "textarea",
+        "multi_step",
+        "local_fixture"
+      ]
+    },
+    {
+      "id": "bl_password_reset",
+      "category": "local_fixture",
+      "title": "Northwind Account Recovery: async code reveal, password policy, confirmation",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "Complete Northwind Account Recovery: type your work email {email} into the Work email field and click Send reset code. Wait until the reset code appears on the page, then enter that reset code in the Reset code field, choose any new password that is at least 8 characters long and contains a digit (type it in both New password and Confirm new password), and click Reset password. Success when the banner shows STATUS: PASSWORD RESET {email}.",
+      "url_template": "file://{fixtures_path}/account_recovery.html?seed={seed}",
+      "variants": [
+        {
+          "email": "hana.kim@example.test",
+          "code": "RC-4817"
+        },
+        {
+          "email": "devon.park@example.test",
+          "code": "RC-7315"
+        },
+        {
+          "email": "mira.silva@example.test",
+          "code": "RC-2048"
+        },
+        {
+          "email": "tomas.berg@example.test",
+          "code": "RC-9150"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*PASSWORD RESET\\s+{email}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: PASSWORD RESET {email}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "email",
+            "value": "{email}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "code_entered",
+            "value": "{code}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "password_ok",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "confirm_ok",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "reset_done",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 130,
+      "max_steps": 16,
+      "network_dependent": false,
+      "risk": "Local fixture only; synthetic email and reset code (code is revealed asynchronously 1.4-2.1s after Send reset code, derived from seed inside the fixture); no real account or external side effects.",
+      "tags": [
+        "async",
+        "dynamic",
+        "validation",
+        "password",
+        "multi_step",
+        "local_fixture"
+      ]
+    },
+    {
+      "id": "bl_ticket_filters",
+      "category": "local_fixture",
+      "title": "Support Queue: tab switch, status/priority selects + search, dynamic list, detail modal escalate",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "In Support Queue, switch to the Team Queue tab. Select {status} under Status and {priority} under Priority, type {query} into the Search tickets box, and click Apply filters. Click Open on ticket {ticket}, then click Escalate in the ticket dialog. Success when the banner shows STATUS: ESCALATED {ticket} | {status} | {priority}.",
+      "url_template": "file://{fixtures_path}/support_queue.html?seed={seed}",
+      "variants": [
+        {
+          "status": "Open",
+          "priority": "High",
+          "query": "billing",
+          "ticket": "TK-5814"
+        },
+        {
+          "status": "Pending",
+          "priority": "Medium",
+          "query": "login",
+          "ticket": "TK-5827"
+        },
+        {
+          "status": "Open",
+          "priority": "Low",
+          "query": "export",
+          "ticket": "TK-5839"
+        },
+        {
+          "status": "Pending",
+          "priority": "High",
+          "query": "refund",
+          "ticket": "TK-5846"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*ESCALATED\\s+{ticket}\\s*\\|\\s*{status}\\s*\\|\\s*{priority}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: ESCALATED {ticket} \\| {status} \\| {priority}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "tab",
+            "value": "Team Queue"
+          },
+          {
+            "type": "eval_equals",
+            "path": "status_filter",
+            "value": "{status}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "priority_filter",
+            "value": "{priority}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "query",
+            "value": "{query}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "escalated",
+            "value": "{ticket}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 120,
+      "max_steps": 16,
+      "network_dependent": false,
+      "risk": "Local fixture only; Status/Priority are radio groups (default All until changed); 18-ticket pool with confusable rows (same subject keyword in other status/priority, same priority in other status); target ticket only visible after Team Queue tab + filters; no external side effects.",
+      "tags": [
+        "tabs",
+        "filter",
+        "radio",
+        "search",
+        "dynamic",
+        "modal",
+        "local_fixture"
+      ]
+    },
+    {
+      "id": "bl_policy_scroll",
+      "category": "local_fixture",
+      "title": "Long handbook scroll: read site code in section 7.3, fill footer acknowledgment",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "In the Field Operations Handbook, scroll down to section 7.3 Reporting channels and read the site reporting code displayed there. Then scroll to the bottom Acknowledgment card: type {initials} into the Initials field, type the site reporting code into the Site reporting code field, tick the checkbox 'I have read and understood Section 7', and click Acknowledge handbook. Success when the banner shows STATUS: ACKNOWLEDGED {initials} | (the site reporting code) — for example: STATUS: ACKNOWLEDGED AB | HR-0000.",
+      "url_template": "file://{fixtures_path}/handbook_scroll.html?seed={seed}",
+      "variants": [
+        {
+          "initials": "MK",
+          "code": "HR-7724"
+        },
+        {
+          "initials": "JT",
+          "code": "HR-4831"
+        },
+        {
+          "initials": "AL",
+          "code": "HR-9153"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*ACKNOWLEDGED\\s+{initials}\\s*\\|\\s*{code}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: ACKNOWLEDGED {initials} \\| {code}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "initials",
+            "value": "{initials}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "code",
+            "value": "{code}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "read_checked",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 150,
+      "max_steps": 20,
+      "network_dependent": false,
+      "risk": "Local fixture only; long page (~4300px) requires scrolling to read the code in section 7.3 and reach the Acknowledgment form; code is derived from seed inside the fixture and is not in the URL; no external side effects.",
+      "tags": [
+        "scroll",
+        "long_page",
+        "form",
+        "validation",
+        "comprehension",
+        "local_fixture"
+      ]
+    },
+    {
+      "id": "bl_budget_wizard",
+      "category": "local_fixture",
+      "title": "Travel Request 4-step wizard: destination, costs, budget, approver, review (long-horizon)",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "Complete the Travel Request wizard. Step 1: choose destination {destination} and trip length {length}, click Continue. Step 2: check exactly these costs: {costs_text}; type {budget} into Estimated budget (USD); click Continue. Step 3: choose Approver {approver} and Cost center {cost_center}, check 'I confirm these costs are accurate', click Continue. Step 4: check 'I agree to the travel policy' and click Submit request. Success when the banner shows STATUS: REQUEST SUBMITTED {destination} | {length} | {budget} | {approver}.",
+      "url_template": "file://{fixtures_path}/travel_wizard.html?seed={seed}",
+      "variants": [
+        {
+          "destination": "Berlin",
+          "length": "5 days",
+          "costs": "Flight+Hotel+Ground transport",
+          "costs_text": "Flight, Hotel, and Ground transport",
+          "budget": "2400",
+          "approver": "Dana Whitfield",
+          "cost_center": "CC-100 Research"
+        },
+        {
+          "destination": "Lisbon",
+          "length": "3 days",
+          "costs": "Flight+Meals",
+          "costs_text": "Flight and Meals",
+          "budget": "1150",
+          "approver": "Ravi Menon",
+          "cost_center": "CC-200 Field"
+        },
+        {
+          "destination": "Osaka",
+          "length": "7 days",
+          "costs": "Flight+Hotel+Meals+Ground transport",
+          "costs_text": "Flight, Hotel, Meals, and Ground transport",
+          "budget": "3600",
+          "approver": "Sofia Berg",
+          "cost_center": "CC-300 Platform"
+        },
+        {
+          "destination": "Toronto",
+          "length": "5 days",
+          "costs": "Hotel+Ground transport",
+          "costs_text": "Hotel and Ground transport",
+          "budget": "1800",
+          "approver": "Dana Whitfield",
+          "cost_center": "CC-300 Platform"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*REQUEST SUBMITTED\\s+{destination}\\s*\\|\\s*{length}\\s*\\|\\s*{budget}\\s*\\|\\s*{approver}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: REQUEST SUBMITTED {destination} \\| {length} \\| {budget} \\| {approver}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "destination",
+            "value": "{destination}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "length",
+            "value": "{length}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "costs",
+            "value": "{costs}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "budget",
+            "value": "{budget}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "approver",
+            "value": "{approver}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "cost_center",
+            "value": "{cost_center}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "policy_agreed",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 180,
+      "max_steps": 24,
+      "network_dependent": false,
+      "risk": "Local fixture only; long-horizon 4-step state machine (~13-16 actions) with per-step validation (destination, trip length, costs, budget, approver, cost center, confirmations) and Back navigation; synthetic data only, no external side effects.",
+      "tags": [
+        "long_horizon",
+        "wizard",
+        "form",
+        "checkboxes",
+        "radio",
+        "multi_step",
+        "local_fixture"
+      ]
+    },
+    {
+      "id": "bl_calc_add_mul",
+      "category": "native_office",
+      "title": "Calculator: three-operand expression a × b + c (new numbers)",
+      "runner": "native_calc",
+      "app": "Calculator",
+      "goal_template": "Using Calculator, calculate {a} × {b} + {c} and press equals so the display shows the answer. Calculator button labels are in Chinese: 乘 = ×, 加 = +, 等于 = equals, 全部清除 = clear. Success when the Calculator display shows the computed value.",
+      "variants": [
+        {
+          "a": "34",
+          "b": "12",
+          "c": "58",
+          "result": "466"
+        },
+        {
+          "a": "27",
+          "b": "16",
+          "c": "49",
+          "result": "481"
+        },
+        {
+          "a": "43",
+          "b": "11",
+          "c": "76",
+          "result": "549"
+        },
+        {
+          "a": "29",
+          "b": "18",
+          "c": "37",
+          "result": "559"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "(?<!\\d){result}(?!\\d)"
+      },
+      "verifier": {
+        "kind": "calculator_ax",
+        "result_regex": "(?<!\\d){result}(?!\\d)"
+      },
+      "reset": {
+        "kind": "calculator_clear"
+      },
+      "timeout_s": 110,
+      "max_steps": 18,
+      "network_dependent": false,
+      "risk": "Native Calculator state; reset presses 全部清除 and confirms display 0; no persistent data.",
+      "tags": [
+        "native_app",
+        "calculator",
+        "office",
+        "multi_step"
+      ]
+    },
+    {
+      "id": "bl_textedit_save",
+      "category": "native_office",
+      "title": "TextEdit: replace blind draft with BLIND MEMO and save to disk",
+      "runner": "native_textedit",
+      "app": "TextEdit",
+      "goal_template": "In the open TextEdit document, replace all existing text with exactly: BLIND MEMO {code} FINAL. Save the document with Command-S. Success when the document text is BLIND MEMO {code} FINAL and the saved file on disk contains it (and no longer contains ORIGINAL BLIND DRAFT).",
+      "variants": [
+        {
+          "code": "BM4817"
+        },
+        {
+          "code": "BM7315"
+        },
+        {
+          "code": "BM2048"
+        },
+        {
+          "code": "BM9150"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "{code}"
+      },
+      "verifier": {
+        "kind": "textedit_doc",
+        "doc_regex": "^BLIND MEMO {code} FINAL$",
+        "doc_not_regex": "ORIGINAL BLIND DRAFT",
+        "file": "{run_dir}/blind_memo.txt",
+        "file_regex": "^BLIND MEMO {code} FINAL$",
+        "file_not_regex": "ORIGINAL BLIND DRAFT"
+      },
+      "reset": {
+        "kind": "textedit_open_memo",
+        "file": "{run_dir}/blind_memo.txt",
+        "content": "ORIGINAL BLIND DRAFT\nReplace this text with the blind memo.\n"
+      },
+      "timeout_s": 120,
+      "max_steps": 16,
+      "network_dependent": false,
+      "risk": "Writes only the run-scoped blind memo file under blind_final/runs/<suite>/runs_data/<run>; harness closes the memo document without saving after verification.",
+      "tags": [
+        "native_app",
+        "textedit",
+        "office",
+        "save",
+        "file_verifier"
+      ]
+    },
+    {
+      "id": "bl_notes_edit",
+      "category": "native_office",
+      "title": "Notes: replace body of note inside dedicated SkydiveBlind folder",
+      "runner": "native_notes",
+      "app": "Notes",
+      "goal_template": "In Notes, replace all text in the open note in the SkydiveBlind folder with exactly: BLIND CHECK {code} done. Success when the note body is BLIND CHECK {code} done and no longer contains ORIGINAL NOTE.",
+      "variants": [
+        {
+          "code": "NB4817"
+        },
+        {
+          "code": "NB7315"
+        },
+        {
+          "code": "NB2048"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "{code}"
+      },
+      "verifier": {
+        "kind": "notes_folder",
+        "folder": "SkydiveBlind",
+        "body_regex": "BLIND\\s+CHECK\\s+{code}\\s+done",
+        "not_regex": "ORIGINAL NOTE"
+      },
+      "reset": {
+        "kind": "notes_edit_note",
+        "folder": "SkydiveBlind",
+        "placeholder_name": "Blind Reset Note",
+        "placeholder_body": "<div>ORIGINAL NOTE (blind placeholder) — replace this text.</div>"
+      },
+      "timeout_s": 120,
+      "max_steps": 16,
+      "network_dependent": false,
+      "risk": "Touches only notes inside the dedicated SkydiveBlind folder created for this blind set; harness clears those notes after each run. Placeholder text keeps the literal 'ORIGINAL NOTE' required by the shared notes reset check. User notes are never read into logs.",
+      "tags": [
+        "native_app",
+        "notes",
+        "office",
+        "applescript_verifier"
+      ]
+    },
+    {
+      "id": "bl_cross_calc_invoice",
+      "category": "cross_app",
+      "title": "Cross-app: Calculator product+sum -> Safari Invoice Adjustment (selects + amount)",
+      "runner": "cross_calc_form",
+      "app": "Calculator,Safari",
+      "goal_template": "Using Calculator, calculate {a} × {b} + {c} and press equals. Then switch to Safari and, on the open Invoice Adjustment page, select Line item {line_item} and Reason {reason}, type the calculator result into the Adjustment amount (USD) field, and click Post adjustment. Success when the banner shows STATUS: ADJUSTMENT POSTED followed by the line item, the reason and the computed amount (for example: STATUS: ADJUSTMENT POSTED Freight | Correction | 100). Calculator button labels are in Chinese: 乘 = ×, 加 = +, 等于 = equals, 全部清除 = clear.",
+      "url_template": "file://{fixtures_path}/invoice_adjust.html?seed={seed}",
+      "variants": [
+        {
+          "a": "24",
+          "b": "13",
+          "c": "17",
+          "result": "329",
+          "line_item": "Freight",
+          "reason": "Correction"
+        },
+        {
+          "a": "31",
+          "b": "12",
+          "c": "45",
+          "result": "417",
+          "line_item": "Installation",
+          "reason": "Credit"
+        },
+        {
+          "a": "19",
+          "b": "14",
+          "c": "36",
+          "result": "302",
+          "line_item": "Maintenance",
+          "reason": "Rebate"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "STATUS:\\s*ADJUSTMENT POSTED\\s+{line_item}\\s*\\|\\s*{reason}\\s*\\|\\s*{result}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "status_regex",
+            "regex": "^STATUS: ADJUSTMENT POSTED {line_item} \\| {reason} \\| {result}$"
+          },
+          {
+            "type": "eval_equals",
+            "path": "line_item",
+            "value": "{line_item}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "reason",
+            "value": "{reason}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "amount",
+            "value": "{result}"
+          },
+          {
+            "type": "eval_equals",
+            "path": "posted",
+            "value": true
+          },
+          {
+            "type": "eval_equals",
+            "path": "done",
+            "value": true
+          }
+        ]
+      },
+      "reset": {
+        "kind": "cross_calc_form",
+        "url_template": "file://{fixtures_path}/invoice_adjust.html?seed={seed}"
+      },
+      "timeout_s": 160,
+      "max_steps": 22,
+      "network_dependent": false,
+      "risk": "Cross-app chain: clears Calculator, writes only local fixture DOM; both choice groups (Line item, Reason) start unselected; no external side effects.",
+      "tags": [
+        "cross_app",
+        "calculator",
+        "safari",
+        "handoff",
+        "radio"
+      ]
+    },
+    {
+      "id": "bl_cross_safari_textedit",
+      "category": "cross_app",
+      "title": "Cross-app: read confirmation code for a named guest from Safari table -> save TextEdit memo",
+      "runner": "cross_safari_textedit",
+      "app": "Safari,TextEdit",
+      "goal_template": "On the Safari page Reservation Lookup, find the confirmation code for the reservation under guest {guest}. Then switch to TextEdit and replace all text in the open document with exactly: BOOKING <that code> CONFIRMED (for example, if the code is BKG0000, type BOOKING BKG0000 CONFIRMED). Save the document with Command-S. Success when the TextEdit document and the saved file contain BOOKING followed by that confirmation code and CONFIRMED, and no longer contain ORIGINAL BLIND DRAFT.",
+      "url_template": "file://{fixtures_path}/booking_lookup.html?seed={seed}",
+      "variants": [
+        {
+          "guest": "Elena Vasquez",
+          "ref": "BKG7041"
+        },
+        {
+          "guest": "Marcus Feld",
+          "ref": "BKG7315"
+        },
+        {
+          "guest": "Aiko Tanaka",
+          "ref": "BKG4820"
+        },
+        {
+          "guest": "Priya Raman",
+          "ref": "BKG9153"
+        }
+      ],
+      "agent_expect": {
+        "expect_re": "BOOKING {ref} CONFIRMED"
+      },
+      "verifier": {
+        "kind": "textedit_doc",
+        "doc_regex": "^BOOKING {ref} CONFIRMED$",
+        "doc_not_regex": "ORIGINAL BLIND DRAFT",
+        "file": "{run_dir}/blind_safari_memo.txt",
+        "file_regex": "^BOOKING {ref} CONFIRMED$",
+        "file_not_regex": "ORIGINAL BLIND DRAFT"
+      },
+      "reset": {
+        "kind": "cross_safari_textedit",
+        "file": "{run_dir}/blind_safari_memo.txt",
+        "content": "ORIGINAL BLIND DRAFT\nReplace this text with the booking confirmation.\n",
+        "url_template": "file://{fixtures_path}/booking_lookup.html?seed={seed}"
+      },
+      "timeout_s": 170,
+      "max_steps": 22,
+      "network_dependent": false,
+      "risk": "Cross-app chain: Safari page is a read-only 6-row reservation table (shuffled by seed, confirmation code not in the goal text); TextEdit writes only the run-scoped blind memo file; document closed without saving after verification.",
+      "tags": [
+        "cross_app",
+        "safari",
+        "textedit",
+        "read_write",
+        "save",
+        "comprehension"
+      ]
+    },
+    {
+      "id": "bl_web_gutenberg",
+      "category": "public_web",
+      "title": "Project Gutenberg: search a classic book and open its ebook page",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "On Project Gutenberg, type {query} into the search box (placeholder 'Quick search') and submit the search (click Go! or press Enter), then open the ebook page for {book} by {author_goal} (choose the first matching book result). Success when the browser is on that book's Project Gutenberg ebook page.",
+      "url_template": "https://www.gutenberg.org/",
+      "variants": [
+        {
+          "query": "Pride and Prejudice",
+          "book": "Pride and Prejudice",
+          "author_goal": "Jane Austen",
+          "author_re": "Jane Austen",
+          "ebook_id": "1342"
+        },
+        {
+          "query": "Moby Dick",
+          "book": "Moby Dick",
+          "author_goal": "Herman Melville",
+          "author_re": "Herman Melville",
+          "ebook_id": "2701"
+        },
+        {
+          "query": "Frankenstein",
+          "book": "Frankenstein",
+          "author_goal": "Mary Shelley",
+          "author_re": "Shelley",
+          "ebook_id": "84"
+        }
+      ],
+      "agent_expect": {
+        "expect_url_any": [
+          "/ebooks/{ebook_id}"
+        ],
+        "expect_re": "{book}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "any",
+        "groups": [
+          {
+            "mode": "all",
+            "checks": [
+              {
+                "type": "url_regex",
+                "regex": "/ebooks/{ebook_id}(?:[?#]|$)"
+              },
+              {
+                "type": "title_regex",
+                "regex": "{book}"
+              }
+            ]
+          },
+          {
+            "mode": "all",
+            "checks": [
+              {
+                "type": "url_regex",
+                "regex": "/ebooks/\\d+"
+              },
+              {
+                "type": "title_regex",
+                "regex": "{book}"
+              },
+              {
+                "type": "text_regex",
+                "regex": "{author_re}"
+              }
+            ]
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 100,
+      "max_steps": 10,
+      "network_dependent": true,
+      "risk": "Public website read-only task; network latency and result ordering can vary; verifier accepts the canonical ebook id page or any Project Gutenberg ebook page whose title/author match the requested book. No login, no form submission beyond the site search.",
+      "tags": [
+        "real_web",
+        "search",
+        "navigation",
+        "network",
+        "read_only"
+      ]
+    },
+    {
+      "id": "bl_web_arxiv",
+      "category": "public_web",
+      "title": "arXiv: search a paper by arXiv ID and open its abstract page",
+      "runner": "safari",
+      "app": "Safari",
+      "goal_template": "On the arXiv search page, type the arXiv ID {arxiv_id} into the search box (placeholder 'Search term...') and click Search. If a results list appears, open the abstract page for the paper titled {title_goal}. Success when the browser is on the arXiv abstract page for {arxiv_id} showing that title.",
+      "url_template": "https://arxiv.org/search/",
+      "variants": [
+        {
+          "arxiv_id": "1706.03762",
+          "title_goal": "Attention Is All You Need",
+          "title_re": "Attention Is All You Need",
+          "author_re": "Vaswani"
+        },
+        {
+          "arxiv_id": "1810.04805",
+          "title_goal": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+          "title_re": "BERT: Pre-training of Deep Bidirectional Transformers",
+          "author_re": "Devlin"
+        },
+        {
+          "arxiv_id": "1512.03385",
+          "title_goal": "Deep Residual Learning for Image Recognition",
+          "title_re": "Deep Residual Learning for Image Recognition",
+          "author_re": "Kaiming He"
+        }
+      ],
+      "agent_expect": {
+        "expect_url_any": [
+          "/abs/{arxiv_id}"
+        ],
+        "expect_re": "{title_re}"
+      },
+      "verifier": {
+        "kind": "safari_state",
+        "mode": "all",
+        "checks": [
+          {
+            "type": "url_regex",
+            "regex": "arxiv\\.org/abs/{arxiv_id}(?:v\\d+)?(?:[?#]|$)"
+          },
+          {
+            "type": "title_regex",
+            "regex": "{title_re}"
+          },
+          {
+            "type": "text_regex",
+            "regex": "{author_re}"
+          }
+        ]
+      },
+      "reset": {
+        "kind": "safari_open"
+      },
+      "timeout_s": 100,
+      "max_steps": 10,
+      "network_dependent": true,
+      "risk": "Public website read-only task; starts on the arXiv search page (visible search input) to avoid the homepage's icon-only search overlay; network latency and arXiv result rendering can vary; searching an exact arXiv ID is deterministic (single matching paper). No login, no form submission beyond the site search.",
+      "tags": [
+        "real_web",
+        "search",
+        "navigation",
+        "network",
+        "read_only"
+      ]
+    }
+  ]
+}

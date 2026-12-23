@@ -1,0 +1,280 @@
+{
+ "version": "1.0",
+ "name": "Skydive Live — Unseen Validation Set (unseen_v1)",
+ "created": "2026-12-23",
+ "policy": "Fresh validation suite written on 2026-12-23 after blind_final was frozen. Disjoint from blind_final/tasks.json and heldout_tasks.json in task ids, fixture files, labels, status banners, folder/file names and variant values. Intended ONLY for later real-Mac validation (not run during construction). Do not tune guards to these task ids.",
+ "placeholders": "{fixtures_path} {run_dir} {seed} {scratch} {pipeline} plus per-variant values defined in variants[]; variant values are percent-encoded when substituted into url_template / reset.url_template.",
+ "variant_selection": "variant index = seed % len(variants); the same convention as heldout_tasks.json / eval_real_tasks.resolve_task(). Fixtures never depend on secret variant values: all selectable entities are visible on the page and the goal names the target.",
+ "fixture_contract": "Local HTML fixtures expose #status (banner text), window.__unseenState() and its alias window.__heldoutState() (required by eval_real_tasks.verify_safari_state), plus #error and role=dialog overlays. No external resources.",
+ "tasks": [
+  {
+   "id": "un_stockroom_reorder",
+   "category": "local_fixture",
+   "title": "Stockroom Reorder: category filter, row select, quantity, confirm dialog",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "In Stockroom Reorder, choose {category} in the Category filter, click Select {item}, type {qty} into the Reorder quantity field, click Confirm reorder, then click Place reorder in the confirmation dialog. Success when the banner shows STATUS: REORDER CONFIRMED {item} | {qty} | {category}.",
+   "url_template": "file://{fixtures_path}/stockroom_reorder.html?seed={seed}",
+   "variants": [
+    {"category": "Fasteners", "item": "Hex Bolt M8", "qty": "24"},
+    {"category": "Packaging", "item": "Bubble Wrap Roll", "qty": "12"},
+    {"category": "Safety", "item": "Nitrile Gloves L", "qty": "36"},
+    {"category": "Electrical", "item": "Cable Tie 200mm", "qty": "50"}
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*REORDER CONFIRMED\\s+{item}\\s*\\|\\s*{qty}\\s*\\|\\s*{category}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {"type": "status_regex", "regex": "^STATUS: REORDER CONFIRMED {item} \\| {qty} \\| {category}$"},
+     {"type": "eval_equals", "path": "filter", "value": "{category}"},
+     {"type": "eval_equals", "path": "item", "value": "{item}"},
+     {"type": "eval_equals", "path": "qty", "value": "{qty}"},
+     {"type": "eval_equals", "path": "confirmed", "value": true},
+     {"type": "eval_equals", "path": "done", "value": true}
+    ]
+   },
+   "reset": {"kind": "safari_open"},
+   "timeout_s": 110,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Local fixture only; rows are shuffled deterministically by seed; no persistence.",
+   "tags": ["unseen", "local_fixture", "filter", "table", "modal"]
+  },
+  {
+   "id": "un_access_request",
+   "category": "local_fixture",
+   "title": "Lab Access Request: 3-step wizard with tier, duration, resources, justification, policy",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "Complete the Lab Access Request wizard (3 steps). Step 1: choose access tier {tier} and badge duration {duration}, click Continue. Step 2: check exactly these lab resources: {resources_text}; type {justification} into the Justification field; click Continue. Step 3: tick 'I accept the lab safety rules' and click Submit request. Success when the banner shows STATUS: ACCESS REQUESTED {tier} | {duration} | {resources} | {justification}.",
+   "url_template": "file://{fixtures_path}/access_request.html?seed={seed}",
+   "variants": [
+    {"tier": "Observer", "duration": "7 days", "resources": "Cold room+Microscope", "resources_text": "Cold room and Microscope", "justification": "course lab session"},
+    {"tier": "Operator", "duration": "30 days", "resources": "Microscope+Centrifuge", "resources_text": "Microscope and Centrifuge", "justification": "thesis sample run"},
+    {"tier": "Supervisor", "duration": "90 days", "resources": "Cold room+Centrifuge+Incubator", "resources_text": "Cold room, Centrifuge, and Incubator", "justification": "maintenance check"},
+    {"tier": "Operator", "duration": "7 days", "resources": "Incubator", "resources_text": "Incubator", "justification": "training refresher"}
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*ACCESS REQUESTED\\s+{tier}\\s*\\|\\s*{duration}\\s*\\|\\s*{resources}\\s*\\|\\s*{justification}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {"type": "status_regex", "regex": "^STATUS: ACCESS REQUESTED {tier} \\| {duration} \\| {resources} \\| {justification}$"},
+     {"type": "eval_equals", "path": "tier", "value": "{tier}"},
+     {"type": "eval_equals", "path": "duration", "value": "{duration}"},
+     {"type": "eval_equals", "path": "resources", "value": "{resources}"},
+     {"type": "eval_equals", "path": "justification", "value": "{justification}"},
+     {"type": "eval_equals", "path": "policy_accepted", "value": true},
+     {"type": "eval_equals", "path": "done", "value": true}
+    ]
+   },
+   "reset": {"kind": "safari_open"},
+   "timeout_s": 120,
+   "max_steps": 20,
+   "network_dependent": false,
+   "risk": "Local fixture only; static multi-step form with validation; no persistence.",
+   "tags": ["unseen", "local_fixture", "wizard", "form"]
+  },
+  {
+   "id": "un_reading_ledger",
+   "category": "local_fixture",
+   "title": "Meter Reading Log: validated single form with site select, meter id, reading, shift, confirmation",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "In Meter Reading Log, choose site {site}, type {meter_id} into the Meter ID field, type {reading} into the Reading field, choose the {shift} shift, tick 'I confirm this reading is accurate', and click Record reading. Success when the banner shows STATUS: READING LOGGED {site} | {meter_id} | {reading} | {shift}.",
+   "url_template": "file://{fixtures_path}/reading_ledger.html?seed={seed}",
+   "variants": [
+    {"site": "North Pier", "meter_id": "MTR-2041", "reading": "14780", "shift": "Day"},
+    {"site": "East Yard", "meter_id": "MTR-3188", "reading": "20315", "shift": "Night"},
+    {"site": "West Dock", "meter_id": "MTR-4407", "reading": "9652", "shift": "Day"},
+    {"site": "North Pier", "meter_id": "MTR-5512", "reading": "31006", "shift": "Night"}
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*READING LOGGED\\s+{site}\\s*\\|\\s*{meter_id}\\s*\\|\\s*{reading}\\s*\\|\\s*{shift}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {"type": "status_regex", "regex": "^STATUS: READING LOGGED {site} \\| {meter_id} \\| {reading} \\| {shift}$"},
+     {"type": "eval_equals", "path": "site", "value": "{site}"},
+     {"type": "eval_equals", "path": "meter_id", "value": "{meter_id}"},
+     {"type": "eval_equals", "path": "reading", "value": "{reading}"},
+     {"type": "eval_equals", "path": "shift", "value": "{shift}"},
+     {"type": "eval_equals", "path": "confirmed", "value": true},
+     {"type": "eval_equals", "path": "done", "value": true}
+    ]
+   },
+   "reset": {"kind": "safari_open"},
+   "timeout_s": 110,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Local fixture only; inline validation errors until all fields are valid.",
+   "tags": ["unseen", "local_fixture", "form", "validation"]
+  },
+  {
+   "id": "un_approval_inbox",
+   "category": "local_fixture",
+   "title": "Purchase Approval Inbox: tabs, row review dialog, decision choice, note, save decision",
+   "runner": "safari",
+   "app": "Safari",
+   "goal_template": "In Purchase Approval Inbox, switch to the {tab} tab, click Review {ref}, choose Decision {decision} in the dialog, type {note} into the Decision note field, and click Save decision. Success when the banner shows STATUS: DECISION SAVED {ref} | {decision} | {note}.",
+   "url_template": "file://{fixtures_path}/approval_inbox.html?seed={seed}",
+   "variants": [
+    {"tab": "Pending", "ref": "PR-4801", "decision": "Approve", "note": "within budget"},
+    {"tab": "Pending", "ref": "PR-5219", "decision": "Hold", "note": "needs quote"},
+    {"tab": "Approved", "ref": "PR-6074", "decision": "Approve", "note": "split delivery"},
+    {"tab": "Approved", "ref": "PR-7338", "decision": "Hold", "note": "duplicate request"}
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*DECISION SAVED\\s+{ref}\\s*\\|\\s*{decision}\\s*\\|\\s*{note}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {"type": "status_regex", "regex": "^STATUS: DECISION SAVED {ref} \\| {decision} \\| {note}$"},
+     {"type": "eval_equals", "path": "tab", "value": "{tab}"},
+     {"type": "eval_equals", "path": "ref", "value": "{ref}"},
+     {"type": "eval_equals", "path": "decision", "value": "{decision}"},
+     {"type": "eval_equals", "path": "note", "value": "{note}"},
+     {"type": "eval_equals", "path": "saved", "value": true},
+     {"type": "eval_equals", "path": "done", "value": true}
+    ]
+   },
+   "reset": {"kind": "safari_open"},
+   "timeout_s": 110,
+   "max_steps": 18,
+   "network_dependent": false,
+   "risk": "Local fixture only; tab state and row order vary deterministically by seed; modal dialog; no persistence.",
+   "tags": ["unseen", "local_fixture", "tabs", "dialog", "table"]
+  },
+  {
+   "id": "un_cross_calc_claim",
+   "category": "cross_app",
+   "title": "Cross-app: Calculator a × b + c -> Safari Claim Summary (category + amount)",
+   "runner": "cross_calc_form",
+   "app": "Calculator,Safari",
+   "goal_template": "Using Calculator, calculate {a} × {b} + {c} and press equals. Then switch to Safari and, on the open Claim Summary page, choose Category {category}, type the calculator result into the Claim amount (USD) field, and click File claim. Success when the banner shows STATUS: CLAIM FILED {category} | {result}. Calculator button labels are in Chinese: 乘 = ×, 加 = +, 等于 = equals, 全部清除 = clear.",
+   "url_template": "file://{fixtures_path}/claim_summary.html?seed={seed}",
+   "variants": [
+    {"a": "17", "b": "9", "c": "23", "result": "176", "category": "Travel"},
+    {"a": "26", "b": "11", "c": "14", "result": "300", "category": "Equipment"},
+    {"a": "15", "b": "12", "c": "31", "result": "211", "category": "Supplies"}
+   ],
+   "agent_expect": {
+    "expect_re": "STATUS:\\s*CLAIM FILED\\s+{category}\\s*\\|\\s*{result}"
+   },
+   "verifier": {
+    "kind": "safari_state",
+    "mode": "all",
+    "checks": [
+     {"type": "status_regex", "regex": "^STATUS: CLAIM FILED {category} \\| {result}$"},
+     {"type": "eval_equals", "path": "category", "value": "{category}"},
+     {"type": "eval_equals", "path": "amount", "value": "{result}"},
+     {"type": "eval_equals", "path": "filed", "value": true},
+     {"type": "eval_equals", "path": "done", "value": true}
+    ]
+   },
+   "reset": {
+    "kind": "cross_calc_form",
+    "url_template": "file://{fixtures_path}/claim_summary.html?seed={seed}"
+   },
+   "timeout_s": 160,
+   "max_steps": 22,
+   "network_dependent": false,
+   "risk": "Cross-app chain: clears Calculator, fills a local fixture; no external side effects.",
+   "tags": ["unseen", "cross_app", "calculator", "safari", "handoff"]
+  },
+  {
+   "id": "un_calc_precedence",
+   "category": "native_office",
+   "title": "Calculator: a + b × c (operator precedence) and press equals",
+   "runner": "native_calc",
+   "app": "Calculator",
+   "goal_template": "Using Calculator, calculate {a} + {b} × {c} and press equals so the display shows the answer. Calculator button labels are in Chinese: 乘 = ×, 加 = +, 等于 = equals, 全部清除 = clear. Success when the Calculator display shows the computed value.",
+   "variants": [
+    {"a": "17", "b": "8", "c": "9", "result": "89"},
+    {"a": "23", "b": "6", "c": "7", "result": "65"},
+    {"a": "14", "b": "9", "c": "11", "result": "113"},
+    {"a": "31", "b": "5", "c": "8", "result": "71"}
+   ],
+   "agent_expect": {"expect_re": "(?<!\\d){result}(?!\\d)"},
+   "verifier": {"kind": "calculator_ax", "result_regex": "(?<!\\d){result}(?!\\d)"},
+   "reset": {"kind": "calculator_clear"},
+   "timeout_s": 110,
+   "max_steps": 18,
+   "network_dependent": false,
+   "risk": "Uses the shared Calculator app only; cleared before and after each run.",
+   "tags": ["unseen", "native_app", "calculator", "arithmetic"]
+  },
+  {
+   "id": "un_textedit_replace_save",
+   "category": "native_office",
+   "title": "TextEdit: replace document text with unseen brief and save with Command-S",
+   "runner": "native_textedit",
+   "app": "TextEdit",
+   "goal_template": "In the open TextEdit document, replace all existing text with exactly: UNSEEN BRIEF {code} READY. Save the document with Command-S. Success when the document text is UNSEEN BRIEF {code} READY and the saved file on disk contains it (and no longer contains ORIGINAL UNSEEN DRAFT).",
+   "variants": [
+    {"code": "UB4182"},
+    {"code": "UB6527"},
+    {"code": "UB7390"}
+   ],
+   "agent_expect": {"expect_re": "{code}"},
+   "verifier": {
+    "kind": "textedit_doc",
+    "doc_regex": "^UNSEEN BRIEF {code} READY$",
+    "doc_not_regex": "ORIGINAL UNSEEN DRAFT",
+    "file": "{run_dir}/unseen_brief.txt",
+    "file_regex": "^UNSEEN BRIEF {code} READY$",
+    "file_not_regex": "ORIGINAL UNSEEN DRAFT"
+   },
+   "reset": {
+    "kind": "textedit_open_memo",
+    "file": "{run_dir}/unseen_brief.txt",
+    "content": "ORIGINAL UNSEEN DRAFT\nReplace this text with the unseen brief.\n"
+   },
+   "timeout_s": 120,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Writes only the run-scoped unseen_brief.txt file under the run directory; document is closed without saving after verification.",
+   "tags": ["unseen", "native_app", "textedit", "save", "file_verifier"]
+  },
+  {
+   "id": "un_notes_replace_note",
+   "category": "native_office",
+   "title": "Notes: replace body of note in dedicated SkydiveUnseen folder",
+   "runner": "native_notes",
+   "app": "Notes",
+   "goal_template": "In Notes, replace all text in the open note in the SkydiveUnseen folder with exactly: UNSEEN NOTE {code} logged. Success when the note body is UNSEEN NOTE {code} logged and no longer contains ORIGINAL NOTE.",
+   "variants": [
+    {"code": "UN2841"},
+    {"code": "UN6193"},
+    {"code": "UN8046"}
+   ],
+   "agent_expect": {"expect_re": "{code}"},
+   "verifier": {
+    "kind": "notes_folder",
+    "folder": "SkydiveUnseen",
+    "body_regex": "UNSEEN\\s+NOTE\\s+{code}\\s+logged",
+    "not_regex": "ORIGINAL NOTE"
+   },
+   "reset": {
+    "kind": "notes_edit_note",
+    "folder": "SkydiveUnseen",
+    "placeholder_name": "Unseen Reset Note",
+    "placeholder_body": "<div>ORIGINAL NOTE (unseen placeholder) — replace this text.</div>"
+   },
+   "timeout_s": 120,
+   "max_steps": 16,
+   "network_dependent": false,
+   "risk": "Touches only notes inside the dedicated SkydiveUnseen folder created for this suite; harness clears them after each run. User notes are never read into logs.",
+   "tags": ["unseen", "native_app", "notes", "office", "applescript_verifier"]
+  }
+ ]
+}
